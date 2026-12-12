@@ -3,384 +3,594 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spore - Das Célula ao Cosmos</title>
+    <title>Spore – Do micro ao cosmos</title>
     <style>
-        /* ===== VARIÁVEIS GLOBAIS ===== */
         :root {
-            --transition-speed: 0.6s ease;
-            --z-nav: 1000;
-            --z-progress: 900;
-            --radius: 0.5rem;
-            --text-body: #f5f5f5;
+            --bg-1: #120822;
+            --bg-2: #240e44;
+            --accent: #a855f7;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.12);
+            --transition-speed: 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* ===== RESET E BASE ===== */
-        * { box-sizing: border-box; margin: 0; padding: 0; overflow: visible; }
-        html { font-size: 16px; -webkit-text-size-adjust: 100%; }
-        body {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-body);
-            background: linear-gradient(135deg, #1a0b2e, #2d0a4e);
-            min-height: 100dvh;
-            overflow-x: hidden;
+        /* Paletas por fase aplicada ao body */
+        body.phase-capa { --bg-1: #0f051d; --bg-2: #2d1052; --accent: #f43f5e; }
+        body.phase-celula { --bg-1: #042f2e; --bg-2: #065f46; --accent: #2dd4bf; }
+        body.phase-creatura { --bg-1: #14532d; --bg-2: #0f172a; --accent: #4ade80; }
+        body.phase-tribo { --bg-1: #7c2d12; --bg-2: #431407; --accent: #fb923c; }
+        body.phase-civilizacao { --bg-1: #3b0764; --bg-2: #1e1b4b; --accent: #e879f9; }
+        body.phase-espaco { --bg-1: #020617; --bg-2: #0f172a; --accent: #38bdf8; }
+        body.phase-editores { --bg-1: #31103f; --bg-2: #111827; --accent: #f472b6; }
+        body.phase-encerramento { --bg-1: #18181b; --bg-2: #09090b; --accent: #fbbf24; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             -webkit-tap-highlight-color: transparent;
-            transition: background 0.8s ease;
         }
 
-        /* ===== FUNDOS POR FASE NO BODY ===== */
-        body.capa { background: linear-gradient(135deg, #1a0b2e, #2d0a4e); }
-        body.celula { background: linear-gradient(135deg, #0d1b2e, #1f2a44); }
-        body.creatura { background: linear-gradient(135deg, #1a3a2e, #2d4a3e); }
-        body.tribo { background: linear-gradient(135deg, #4a2c1a, #5d3a25); }
-        body.civilizacao { background: linear-gradient(135deg, #3a1e3e, #4d2e52); }
-        body.espaco { background: linear-gradient(135deg, #0a0a1e, #1a1030); }
-        body.editores { background: linear-gradient(135deg, #3a1e3e, #4d2e52); }
-        body.encerramento { background: linear-gradient(135deg, #1a0b2e, #2d0a4e); }
-
-        /* ===== UNIDADE DE VIEWPORT ===== */
-        .slides-container { width: 100%; height: 100dvh; position: relative; overflow: visible; }
-
-        /* ===== SLIDES: UM DE CADA VEZ ===== */
-        .slide {
-            min-width: 100%; min-height: 100dvh;
-            position: absolute; inset: 0;
-            opacity: 0; visibility: hidden; pointer-events: none;
-            transition: opacity var(--transition-speed),
-                       transform var(--transition-speed),
-                       visibility var(--transition-speed);
-            padding: 2rem;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            transition: background 1s ease;
         }
-        .slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
 
-        /* ===== SETAS NO RODAPÉ ===== */
-        .footer-arrows { position: fixed; width: 100%; pointer-events: none; z-index: 1000; }
-        .footer-arrows .nav-control { position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 1000; cursor: pointer; transition: background var(--transition-speed), border var(--transition-speed); }
-        .footer-arrows .nav-control.next { right: 16px; left: auto; }
-        .footer-arrows .nav-control:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
-        .footer-arrows .nav-control:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
-        .footer-arrows .nav-control.prev[aria-disabled="true"], .footer-arrows .nav-control.next[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-        .footer-arrows .nav-control.prev[aria-disabled="true"] { pointer-events: auto; }
-        .footer-arrows .nav-control.next[aria-disabled="true"] { pointer-events: auto; }
+        /* Canvas de partículas de fundo */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
 
-        /* Texto não deve ficar sob as setas */
-        .slide { padding-bottom: 110px; }
-
-        /* ===== INDICADOR DE SLIDE ===== */
-        .slide-indicator { display: none; }
-
-        /* ===== BARRA DE PROGRESSO NO TOPO ===== */
+        /* Barra de progresso no topo */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
         .progress-bar {
-            position: fixed; top: 0; left: 0; width: 100%; height: 2.5rem;
-            background: rgba(255,255,255,0.08);
-            color: #fff;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 0.9rem; z-index: var(--z-progress);
-        }
-        .progress-bar span { color: var(--accent); margin: 0 0.5rem; }
-
-        /* ===== SLIDES 2-9 CONTEÚDO ===== */
-        .slide h2 {
-            font: clamp(1.8rem, 4vw, 2.5rem) "Segoe UI", system-ui, sans-serif;
-            font-weight: 700; color: var(--accent); margin-bottom: 1.5rem; text-align: center;
-        }
-        .slide p { font-size: 1.1rem; line-height: 1.5; color: #f5f5f5; max-width: 85%; text-align: center; margin: 0; }
-
-        /* Cada fase define --accent */
-        .slide[data-phase="celula"] { --accent: #bbdefb; }
-        .slide[data-phase="creatura"] { --accent: #81c784; }
-        .slide[data-phase="tribo"] { --accent: #ffb74d; }
-        .slide[data-phase="civilizacao"] { --accent: #ce93d8; }
-        .slide[data-phase="espaco"] { --accent: #e3f2fd; }
-        .slide[data-phase="editores"] { --accent: #fff59d; }
-        .slide[data-phase="encerramento"] { --accent: #ffd700; }
-
-        /* Slide 3: SVG da célula */
-        .cell-svg { width: 110px; height: 110px; margin: 2rem auto; }
-        .slide.active .cell-svg { animation: pulseFloat 6s ease-in-out forwards; }
-        @keyframes pulseFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-35px) scale(1.15); } }
-
-        /* Slide 4: Pontos de DNA */
-        .dinamic-points { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
-        .point-dot { width: 30px; height: 30px; flex: 0 0 auto; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--accent); background: rgba(255,255,255,0.1); transition: background var(--transition-speed); }
-        .point-dot:hover { background: rgba(255,255,255,0.2); }
-
-        /* Slide 5: Ferramentas da tribo */
-        .tribe-tools { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
-        .tool-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #fff; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.6rem 1rem; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all var(--transition-speed); }
-        .tool-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
-
-        /* Slide 6: Caminhos da civilização */
-        .cities-paths { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
-        .path-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #f5f5f5; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1.2rem; cursor: pointer; font-size: 0.85rem; font-weight: 500; text-align: center; transition: all var(--transition-speed); }
-        .path-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
-
-        /* Slide 7: Estrelas e planeta */
-        .stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
-        .slide.active .stars .star { animation: blinkStar 3s ease-in-out forwards; }
-        @keyframes blinkStar { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
-        .planeta { position: relative; margin: 2rem 0; }
-        .planeta svg { width: 60; height: 60; }
-        .planeta circle.cx { cx: 50; cy: 50; r: 38; fill: url(#grad); }
-        .planeta circle.orbit { cx: 50; cy: 50; r: 48; fill: none; stroke: #e0e7ff; stroke-width: 2; }
-        .planeta defs { linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"; stop.offset="0%" stop.color="#1e3a5f"; stop.offset="100%" stop.color="#2d1b4e"; }
-
-        /* Slide 8: Editores - ícones geométricos */
-        .editor-grid-8 { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 2rem 0; }
-        .editor-item-8 { flex: 0 0 calc(20% - 0.8rem); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: var(--radius); padding: 0.8rem; text-align: center; transition: all var(--transition-speed); }
-        .editor-item-8:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); transform: translateY(-4px); }
-        .editor-item-8 svg { width: 20px; height: 20px; margin: 0 auto 0.3rem; fill: var(--accent); }
-
-        /* Slide 9: Linha do tempo */
-        .timeline { display: flex; justify-content: center; gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; }
-        .timeline-dot { width: 18px; height: 18px; border: 3px solid var(--accent); border-radius: 50%; }
-        .timeline-label { font-size: 0.8rem; color: #aaa; }
-
-        /* ===== RESPONSIVIDADE ===== */
-        @media (max-width: 640px) {
-            .slide1 .title { font: clamp(2rem, 5vw, 3rem) "Segoe UI", system-ui, sans-serif; }
-            .slide h2 { font: clamp(1.5rem, 4vw, 1.8rem) "Segoe UI", system-ui, sans-serif; }
-            .slide p { font-size: 1rem; line-height: 1.5; max-width: 90%; }
-            .slide { padding: 2rem 1rem 110px 1rem; }
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width var(--transition-speed), background 1s ease;
         }
 
-        /* ===== FOCUS VISIBLE ===== */
-        *:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
+        /* Indicador numérico no topo */
+        .top-indicator {
+            position: fixed;
+            top: 1rem;
+            right: 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Container de slides */
+        .slides-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        /* Cada slide */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem 110px 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.96) translateY(15px);
+            transition: opacity var(--transition-speed), transform var(--transition-speed), visibility var(--transition-speed);
+            text-align: center;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Animação para elementos internos */
+        .slide.active .animate-in {
+            animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+        .slide.active .delay-1 { animation-delay: 0.1s; }
+        .slide.active .delay-2 { animation-delay: 0.2s; }
+        .slide.active .delay-3 { animation-delay: 0.3s; }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tipografia e Cartões */
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            font-size: clamp(1rem, 3.5vw, 1.15rem);
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 38rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 38rem;
+            margin-bottom: 1rem;
+        }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 38rem;
+            margin-bottom: 1rem;
+        }
+
+        .mini-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            backdrop-filter: blur(8px);
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Botões de Navegação no Rodapé */
+        .nav-buttons {
+            position: fixed;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            pointer-events: auto;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: background 0.2s, transform 0.2s, opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Estilos específicos de ilustrações SVG */
+        .svg-art {
+            width: 120px;
+            height: 120px;
+            margin: 1rem 0;
+        }
+
+        @keyframes pulseCell {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .pulse { animation: pulseCell 3s ease-in-out infinite; transform-origin: center; }
+
+        @keyframes blinkStar {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star { animation: blinkStar 2s ease-in-out infinite; }
+
+        /* Timeline vertical / horizontal para encerramento */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 38rem;
+            margin: 1rem 0;
+            position: relative;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            right: 5%;
+            height: 2px;
+            background: var(--card-border);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        .timeline-step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .timeline-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--bg-2);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        .timeline-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
     </style>
 </head>
-<body>
-    <!-- Barra de progresso no topo -->
-    <div class="progress-bar">Slide <span id="progressNum">1</span>/9</div>
+<body class="phase-capa">
 
-    <!-- Botão Anterior -->
-    <button class="nav-control prev" id="prevBtn" aria-label="Slide anterior">←</button>
+    <!-- Canvas de Partículas -->
+    <canvas id="particleCanvas"></canvas>
 
-    <!-- Botão Próximo -->
-    <button class="nav-control next" id="nextBtn" aria-label="Próximo slide">→</button>
-
-    <!-- Contêiner de slides -->
-    <div class="slides-container" id="slidesContainer">
-        <!-- Slide 1: Capa -->
-        <section class="slide" data-phase="capa" data-slide="1">
-            <h1 class="title">SPORE</h1>
-            <p class="subtitle">Do micro ao cosmos</p>
-        </section>
-
-        <!-- Slide 2: O que é -->
-        <section class="slide" data-phase="celula" data-slide="2">
-            <h2>O que é o Spore?</h2>
-            <p>Um simulador de evolução criado por Will Wright e a Maxis, lançado em 2008, onde você guia uma espécie desde um organismo microscópico até a conquista da galáxia, criando e evoluindo suas formas ao longo das cinco fases do jogo.</p>
-        </section>
-
-        <!-- Slide 3: Fase Célula -->
-        <section class="slide" data-phase="celula" data-slide="3">
-            <h2>Fase Célula</h2>
-            <p>Viva no oceano, coma para crescer e evolua suas partes.</p>
-            <svg class="cell-svg" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="40" fill="#4a90e2" />
-                <circle cx="30" cy="35" r="8" fill="#fff" />
-                <circle cx="70" cy="35" r="8" fill="#fff" />
-                <circle cx="35" cy="55" r="6" fill="#a8e6cf" />
-                <circle cx="65" cy="55" r="6" fill="#a8e6cf" />
-                <circle cx="50" cy="70" r="10" fill="#fff" />
-            </svg>
-            <p>Use as setas ou arraste para comer e evoluir.</p>
-        </section>
-
-        <!-- Slide 4: Fase Criatura -->
-        <section class="slide" data-phase="creatura" data-slide="4">
-            <h2>Fase Criatura</h2>
-            <p>Saia para a terra, seja predador ou social, ganhe pontos de DNA para novas partes.</p>
-            <div class="dinamic-points">
-                <div class="point-dot">1</div><div class="point-dot">2</div><div class="point-dot">3</div><div class="point-dot">4</div><div class="point-dot">5</div>
-            </div>
-            <p>Escolha seu caminho: caça, herbívoro ou amizade.</p>
-        </section>
-
-        <!-- Slide 5: Fase Tribo -->
-        <section class="slide" data-phase="tribo" data-slide="5">
-            <h2>Fase Tribo</h2>
-            <p>Forme uma tribo, use ferramentas, alie-se ou conquiste tribos vizinhas.</p>
-            <div class="tribe-tools">
-                <button class="tool-btn">Faca</button><button class="tool-btn">Pau</button><button class="tool-btn">Fogos</button><button class="tool-btn">Cânticos</button>
-            </div>
-            <p>Sua tribo pode ser pacífica ou belicosa.</p>
-        </section>
-
-        <!-- Slide 6: Fase Civilização -->
-        <section class="slide" data-phase="civilizacao" data-slide="6">
-            <h2>Fase Civilização</h2>
-            <p>Dominar cidades por caminho militar, religioso ou econômico, e criar veículos.</p>
-            <div class="cities-paths">
-                <button class="path-btn">Militar</button><button class="path-btn">Religioso</button><button class="path-btn">Econômico</button>
-            </div>
-            <p>Cada caminho leva a uma vitória diferente.</p>
-        </section>
-
-        <!-- Slide 7: Fase Espaço -->
-        <section class="slide" data-phase="espaco" data-slide="7">
-            <h2>Fase Espaço</h2>
-            <p>Explore planetas, comércio, terraformação e enfrente os Grox, rumo ao centro da galáxia.</p>
-            <div class="stars" id="starsContainer">
-                <div class="star" style="top: 20%; left: 10%;"></div>
-                <div class="star" style="top: 35%; left: 60%;"></div>
-                <div class="star" style="top: 50%; left: 20%;"></div>
-                <div class="star" style="top: 65%; left: 70%;"></div>
-                <div class="star" style="top: 80%; left: 40%;"></div>
-            </div>
-            <div class="planeta">
-                <svg width="60" height="60" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="38" fill="url(#grad)"/>
-                    <circle cx="50" cy="50" r="48" fill="none" stroke="#e0e7ff" stroke-width="2"/>
-                    <defs>
-                        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#1e3a5f"/>
-                            <stop offset="100%" style="stop-color:#2d1b4e"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-            </div>
-            <p>O universo está à sua espera.</p>
-        </section>
-
-        <!-- Slide 8: Editores e Criatividade -->
-        <section class="slide" data-phase="editores" data-slide="8">
-            <h2>Editores e Criatividade</h2>
-            <p>Desenhe criaturas, prédios e naves, e o jogo compartilha suas criações online (Sporepedia).</p>
-            <div class="editor-grid-8">
-                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg> Criatura</div>
-                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M6 8h4v10h4V8z"/></svg> Prédios</div>
-                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c5 0 8 3 8 6s-3 8-8 8-8-3-8-8 3-8 8-8zM12 12l-2-2l3-3l2 2l3 3l-2-2l-3 3z"/></svg> Naves</div>
-            </div>
-            <p>Sua imaginação é o limite.</p>
-        </section>
-
-        <!-- Slide 9: Encerramento -->
-        <section class="slide" data-phase="encerramento" data-slide="9">
-            <h2>A vida encontra um caminho</h2>
-            <div class="timeline">
-                <div class="timeline-dot"></div><span class="timeline-label">Fase Celular</span></div>
-                <div class="timeline"><div class="timeline-dot"></div><span class="timeline-label">Fase de Criatura</span></div>
-                <div class="timeline"><div class="timeline-dot"></div><span class="timeline-label">Fase de Tribo</span></div>
-                <div class="timeline"><div class="timeline-dot"></div><span class="timeline-label">Fase Civilizacional</span></div>
-                <div class="timeline"><div class="timeline-dot"></div><span class="timeline-label">Fase Espacial</span></div>
-            </div>
-        </section>
+    <!-- Barra de Progresso e Indicador -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
     </div>
+    <div class="top-indicator" id="topIndicator">1/9</div>
 
+    <!-- Container Principal de Slides -->
+    <main class="slides-container" id="slidesContainer">
+
+        <!-- 1. Capa -->
+        <section class="slide active" data-phase="capa">
+            <h1 class="animate-in">SPORE</h1>
+            <p class="animate-in delay-1" style="font-size: 1.25rem; font-weight: 500; color: var(--accent);">Do micro ao cosmos</p>
+            <div class="card animate-in delay-2" style="margin-top: 1rem;">
+                <p style="margin-bottom: 0;">Um épico simulador de evolução criado por Will Wright e a Maxis (2008).</p>
+            </div>
+        </section>
+
+        <!-- 2. O que é -->
+        <section class="slide" data-phase="celula">
+            <h2 class="animate-in">O que é o Spore?</h2>
+            <div class="card animate-in delay-1">
+                <p>Spore é um jogo de simulação de vida e estratégia onde você assume o controle do destino de uma espécie desde suas origens mais humildes nas profundezas dos oceanos até a imensidão interestelar.</p>
+            </div>
+            <div class="card animate-in delay-2">
+                <p style="margin-bottom: 0;">Dividido em 5 eras distintas, cada fase altera radicalmente a jogabilidade, a escala e os objetivos.</p>
+            </div>
+        </section>
+
+        <!-- 3. Fase Célula -->
+        <section class="slide" data-phase="celula">
+            <h2 class="animate-in">Fase Célula</h2>
+            <svg class="svg-art pulse animate-in delay-1" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="35" fill="var(--accent)" opacity="0.3"/>
+                <circle cx="50" cy="50" r="25" fill="var(--accent)" opacity="0.7"/>
+                <circle cx="40" cy="40" r="6" fill="#fff"/>
+                <circle cx="60" cy="45" r="4" fill="#fff"/>
+                <path d="M 20 50 Q 10 30 35 25" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="card animate-in delay-2">
+                <p>Nade pelas águas primordiais, coma pedaços de carne ou vegetais para crescer, desvie de predadores maiores e adicione novas partes corporais ao seu organismo.</p>
+            </div>
+        </section>
+
+        <!-- 4. Fase Criatura -->
+        <section class="slide" data-phase="creatura">
+            <h2 class="animate-in">Fase Criatura</h2>
+            <svg class="svg-art animate-in delay-1" viewBox="0 0 100 100">
+                <ellipse cx="50" cy="55" rx="30" ry="20" fill="var(--accent)" opacity="0.8"/>
+                <circle cx="70" cy="40" r="14" fill="var(--accent)"/>
+                <circle cx="74" cy="38" r="3" fill="#fff"/>
+                <line x1="30" y1="70" x2="20" y2="90" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+                <line x1="60" y1="70" x2="70" y2="90" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <div class="card animate-in delay-2">
+                <p>Suba à terra firme! Interaja com outras espécies através da caça (destruição) ou socialização (cantar, dançar e imitar). Ganhe pontos de DNA para evoluir pernas, braços e sentidos.</p>
+            </div>
+        </section>
+
+        <!-- 5. Fase Tribo -->
+        <section class="slide" data-phase="tribo">
+            <h2 class="animate-in">Fase Tribo</h2>
+            <svg class="svg-art animate-in delay-1" viewBox="0 0 100 100">
+                <polygon points="50,20 20,70 80,70" fill="var(--accent)" opacity="0.5"/>
+                <rect x="42" y="55" width="16" height="25" fill="var(--text-main)"/>
+                <circle cx="50" cy="35" r="8" fill="var(--text-main)"/>
+            </svg>
+            <div class="card animate-in delay-2">
+                <p>Abandone o instinto e forme uma sociedade! Equipe sua tribo com ferramentas, instrumentos musicais ou armas e conquiste ou alie-se às vilas vizinhas.</p>
+            </div>
+        </section>
+
+        <!-- 6. Fase Civilização -->
+        <section class="slide" data-phase="civilizacao">
+            <h2 class="animate-in">Fase Civilização</h2>
+            <div class="grid-cards animate-in delay-1">
+                <div class="mini-card">⚔️ Militar</div>
+                <div class="mini-card">⛪ Religioso</div>
+                <div class="mini-card">💰 Econômico</div>
+            </div>
+            <div class="card animate-in delay-2">
+                <p>Unifique o planeta inteiro sob sua bandeira. Projete veículos terrestres, marítimos e aéreos e escolha sua via de domínio: força militar, conversão religiosa ou dominação econômica.</p>
+            </div>
+        </section>
+
+        <!-- 7. Fase Espaço -->
+        <section class="slide" data-phase="espaco">
+            <h2 class="animate-in">Fase Espaço</h2>
+            <svg class="svg-art animate-in delay-1" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="22" fill="var(--accent)"/>
+                <ellipse cx="50" cy="50" rx="42" ry="14" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3" transform="rotate(-20 50 50)"/>
+                <circle cx="20" cy="30" r="2" fill="#fff" class="star" style="animation-delay: 0s"/>
+                <circle cx="80" cy="70" r="2.5" fill="#fff" class="star" style="animation-delay: 0.7s"/>
+                <circle cx="75" cy="25" r="1.5" fill="#fff" class="star" style="animation-delay: 1.4s"/>
+            </svg>
+            <div class="card animate-in delay-2">
+                <p>Explore a galáxia inteira! Colonize planetas, faça comércio, terraforme mundos e enfrente a temível civilização dos Grox em sua jornada rumo ao centro do universo.</p>
+            </div>
+        </section>
+
+        <!-- 8. Editores e Criatividade -->
+        <section class="slide" data-phase="editores">
+            <h2 class="animate-in">Editores & Sporepedia</h2>
+            <div class="grid-cards animate-in delay-1">
+                <div class="mini-card">🦕 Criaturas</div>
+                <div class="mini-card">🏛️ Construções</div>
+                <div class="mini-card">🚀 Veículos & Naves</div>
+            </div>
+            <div class="card animate-in delay-2">
+                <p>O coração de Spore é sua liberdade criativa. Um sistema procedural único adapta animações e sons para qualquer bizarrices que você desenhar, compartilhando tudo na Sporepedia online.</p>
+            </div>
+        </section>
+
+        <!-- 9. Encerramento -->
+        <section class="slide" data-phase="encerramento">
+            <h2 class="animate-in">A vida encontra um caminho</h2>
+            <div class="timeline animate-in delay-1">
+                <div class="timeline-step"><div class="timeline-dot">1</div><span class="timeline-label">Célula</span></div>
+                <div class="timeline-step"><div class="timeline-dot">2</div><span class="timeline-label">Criatura</span></div>
+                <div class="timeline-step"><div class="timeline-dot">3</div><span class="timeline-label">Tribo</span></div>
+                <div class="timeline-step"><div class="timeline-dot">4</div><span class="timeline-label">Civ</span></div>
+                <div class="timeline-step"><div class="timeline-dot">5</div><span class="timeline-label">Espaço</span></div>
+            </div>
+            <div class="card animate-in delay-2" style="margin-top: 1.5rem;">
+                <p style="margin-bottom: 0;">De um simples organismo marinho até o guardião da galáxia. Obrigado por explorar a evolução!</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Botões de Navegação no Rodapé -->
+    <nav class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" aria-label="Anterior">←</button>
+        <button class="nav-btn" id="nextBtn" aria-label="Próximo">→</button>
+    </nav>
+
+    <!-- GSAP CDN opcional com Fallback CSS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <script>
-        // ===== INICIALIZAÇÃO =====
-        const TOTAL_SLIDES = 9;
-        let currentIndex = 0;
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        // Elementos DOM - com segurança
-        const progressBar = document.getElementById('progressBar');
-        const progressNum = document.getElementById('progressNum');
-        const slideIndicator = document.getElementById('slideIndicator');
-        const allSlides = document.querySelectorAll('.slide');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const swipePrev = document.getElementById('swipePrev');
-        const swipeNext = document.getElementById('swipeNext');
-
-        // Segurança: garantir elementos mínimos
-        if (progressBar === null) { const pb = document.createElement('div'); pb.id = 'progressBar'; document.body.appendChild(pb); }
-        if (progressNum === null) { const pn = document.createElement('span'); pn.id = 'progressNum'; document.querySelector('.progress-bar').appendChild(pn); }
-        if (allSlides.length === 0) allSlides = document.querySelectorAll('.slide');
-
-        // Re-colher slides após possíveis mudanças dinâmicas
-        const slides = document.querySelectorAll('.slide');
-
-        // ===== PALAVRAS-PASSAGEM POR FASE =====
-        const phaseNames = ['', 'capa', 'celula', 'creatura', 'tribo', 'civilizacao', 'espaco', 'editores', 'encerramento'];
-
-        // ===== MOSTRAR SLIDE =====
-        function showSlide(index) {
-            if (index < 0) index = TOTAL_SLIDES - 1;
-            if (index >= TOTAL_SLIDES) index = 0;
-
-            currentIndex = index;
-
-            // Remove .active de todos slides
-            slides.forEach(slide => slide.classList.remove('active'));
-
-            // Adiciona .active ao slide correto
-            const targetSlide = slides[index];
-            if (targetSlide) {
-                targetSlide.classList.add('active');
-            }
-
-            // Atualiza indicador
-            const slideNum = index + 1;
-            if (slideIndicator) slideIndicator.textContent = `${slideNum}/9`;
-            if (progressNum) progressNum.textContent = slideNum;
-
-            // Atualiza classe de fase no body
-            document.body.classList.remove(...phaseNames.slice(1));
-            const phaseClass = phaseNames[index];
-            if (phaseClass) document.body.classList.add(phaseClass);
-
-            // Atualizar visibilidade das setas
-            if (prevBtn) prevBtn.setAttribute('aria-disabled', index <= 0 ? 'true' : 'false');
-            if (nextBtn) nextBtn.setAttribute('aria-disabled', index >= TOTAL_SLIDES - 1 ? 'true' : 'false');
-        }
-
-        // ===== PRÓXIMO / ANTERIOR =====
-        function nextSlide() { showSlide(currentIndex + 1); }
-        function prevSlide() { showSlide(currentIndex - 1); }
-
-        // ===== EVENTOS =====
-
-        // Botões de navegação
-        if (prevBtn) prevBtn.addEventListener('click', prevSlide);
-        if (nextBtn) nextBtn.addEventListener('click', nextSlide);
-
-        // Botões laterais (mantidos para compatibilidade, mas agora só afetam via JS)
-        if (swipePrev) swipePrev.addEventListener('click', prevSlide);
-        if (swipeNext) swipeNext.addEventListener('click', nextSlide);
-
-        // Teclado
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight') nextSlide();
-            else if (e.key === 'ArrowLeft') prevSlide();
-        });
-
-        // Touch/swipe
-        let touchStartX = 0;
-        document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-        document.addEventListener('touchend', (e) => {
-            const endX = e.changedTouches[0].clientX;
-            const diff = touchStartX - endX;
-            if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
-        }, { passive: true });
-
-        // ===== INICIALIZAÇÃO =====
         document.addEventListener('DOMContentLoaded', () => {
-            // Mostra slide 1 ao carregar
-            showSlide(0);
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            let currentIndex = 0;
 
-            // Iniciar animações após o slide ficar ativo
-            setTimeout(() => { initAnimations(); }, 300);
-        });
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressBar = document.getElementById('progressBar');
+            const topIndicator = document.getElementById('topIndicator');
 
-        // ===== INICIAR ANIMAÇÕES =====
-        function initAnimations() {
-            // Célula do slide 3 pulse
-            const cellSvg = document.querySelector('.slide.active .cell-svg');
-            if (cellSvg) { cellSvg.classList.add('pulse-anim'); }
+            function updateSlide(newIndex) {
+                if (newIndex < 0 || newIndex >= totalSlides) return;
 
-            // Estrelas do slide 7 blink
-            const starsContainer = document.getElementById('starsContainer');
-            if (starsContainer) {
-                const durations = [2, 2.5, 3, 3.5, 4];
-                starsContainer.querySelectorAll('.star').forEach((star, i) => {
-                    const dur = durations[i] || 3;
-                    star.style.animation = `blinkStar ${dur}s ease-in-out forwards`;
-                });
+                slides[currentIndex].classList.remove('active');
+                currentIndex = newIndex;
+                const activeSlide = slides[currentIndex];
+                activeSlide.classList.add('active');
+
+                // Atualizar classe de fase no body
+                const phase = activeSlide.getAttribute('data-phase');
+                document.body.className = `phase-${phase}`;
+
+                // Atualizar progresso e indicador
+                const progressPct = ((currentIndex + 1) / totalSlides) * 100;
+                progressBar.style.width = `${progressPct}%`;
+                topIndicator.textContent = `${currentIndex + 1}/${totalSlides}`;
+
+                // Atualizar estado dos botões
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === totalSlides - 1;
+
+                // Animação GSAP se disponível
+                if (window.gsap) {
+                    gsap.fromTo(activeSlide.querySelectorAll('.animate-in'),
+                        { opacity: 0, y: 25 },
+                        { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power2.out", overwrite: "auto" }
+                    );
+                }
             }
-        }
+
+            // Event Listeners dos botões
+            prevBtn.addEventListener('click', () => updateSlide(currentIndex - 1));
+            nextBtn.addEventListener('click', () => updateSlide(currentIndex + 1));
+
+            // Teclado
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+                    updateSlide(currentIndex + 1);
+                } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                    updateSlide(currentIndex - 1);
+                }
+            });
+
+            // Swipe toque
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            window.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
+
+            window.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, {passive: true});
+
+            function handleSwipe() {
+                const threshold = 50;
+                if (touchEndX < touchStartX - threshold) {
+                    updateSlide(currentIndex + 1);
+                }
+                if (touchEndX > touchStartX + threshold) {
+                    updateSlide(currentIndex - 1);
+                }
+            }
+
+            // Canvas de Partículas Leve
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let animationFrameId;
+            let particles = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.reset();
+                }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2.5 + 0.5;
+                    this.speedY = -(Math.random() * 0.6 + 0.2);
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.opacity = Math.random() * 0.6 + 0.2;
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    if (this.y < 0) this.y = canvas.height + 10;
+                    if (this.x < 0 || this.x > canvas.width) this.reset();
+                }
+                draw() {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                animationFrameId = requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+
+            // Pausar partículas quando a aba estiver oculta para poupar bateria
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    cancelAnimationFrame(animationFrameId);
+                } else {
+                    animateParticles();
+                }
+            });
+
+            // Inicialização
+            updateSlide(0);
+        });
     </script>
 </body>
 </html>
