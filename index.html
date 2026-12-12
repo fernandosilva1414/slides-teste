@@ -99,11 +99,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1.5rem 110px 1.5rem;
+            padding: 1rem 1.5rem 110px 1.5rem;
             opacity: 0;
             visibility: hidden;
             text-align: center;
-            gap: 1.25rem;
+            gap: 1rem;
             transition: opacity var(--transition-speed), transform var(--transition-speed), visibility var(--transition-speed);
         }
 
@@ -139,14 +139,14 @@
             background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: shine 4s linear infinite, float 6s ease-in-out infinite;
+            animation: shine 5s linear infinite, float 6s ease-in-out infinite;
             filter: drop-shadow(0 0 15px rgba(255,255,255,0.2));
         }
 
         @keyframes shine { to { background-position: 200% center; } }
         @keyframes float {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            50% { transform: translateY(-8px); }
         }
 
         h2 {
@@ -154,6 +154,12 @@
             font-weight: 800;
             color: var(--accent-light);
             text-shadow: 0 0 20px var(--accent);
+            animation: textGlow 5s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { text-shadow: 0 0 10px var(--accent); }
+            50% { text-shadow: 0 0 25px var(--accent); }
         }
 
         p {
@@ -230,44 +236,44 @@
         .nav-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.3); }
         .nav-btn:disabled { opacity: 0; visibility: hidden; pointer-events: none; }
 
-        .svg-art { width: 100px; height: 100px; }
+        .svg-art { width: 35vw; min-width: 160px; max-width: 260px; height: auto; aspect-ratio: 4 / 3; }
 
         @keyframes pulseCell {
             0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--accent)); }
-            50% { transform: scale(1.08); filter: drop-shadow(0 0 15px var(--accent)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 12px var(--accent)); }
         }
-        .pulse { animation: pulseCell 3s ease-in-out infinite; transform-origin: center; }
+        .pulse { animation: pulseCell 4s ease-in-out infinite; transform-origin: center; }
 
         @keyframes blinkStar {
-            0%, 100% { opacity: 0.3; transform: scale(0.8); }
-            50% { opacity: 1; transform: scale(1.2); }
+            0%, 100% { opacity: 0.4; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.1); }
         }
-        .star { animation: blinkStar 2s ease-in-out infinite; }
+        .star { animation: blinkStar 6s ease-in-out infinite; }
 
         @keyframes sway {
-            0%, 100% { transform: rotate(-3deg); }
-            50% { transform: rotate(3deg); }
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
         }
-        .sway { animation: sway 4s ease-in-out infinite; transform-origin: bottom center; }
+        .sway { animation: sway 4.5s ease-in-out infinite; transform-origin: bottom center; }
 
         @keyframes flicker {
-            0%, 100% { opacity: 1; fill: #ff9800; }
-            50% { opacity: 0.6; fill: #f44336; }
+            0%, 100% { opacity: 0.9; fill: #ff9800; }
+            50% { opacity: 0.7; fill: #f44336; }
         }
-        .flicker { animation: flicker 0.2s ease-in-out infinite; }
+        .flicker { animation: flicker 3s ease-in-out infinite; }
 
         @keyframes cityLights {
-            0%, 100% { opacity: 0.3; }
+            0%, 100% { opacity: 0.4; }
             50% { opacity: 1; }
         }
-        .window { fill: #fff59d; animation: cityLights 2s ease-in-out infinite; }
+        .window { fill: #fff59d; animation: cityLights 6s ease-in-out infinite; }
 
-        .timeline { display: flex; justify-content: space-between; width: 100%; max-width: 32rem; margin: 1rem 0; position: relative; }
+        .timeline { display: flex; justify-content: space-between; width: 100%; max-width: 34rem; margin: 0.5rem 0; position: relative; }
         .timeline::before { content: ''; position: absolute; top: 12px; left: 5%; right: 5%; height: 2px; background: var(--card-border); z-index: 1; }
         .timeline-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
-        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; background: #222; border: 2px solid var(--accent); transition: background 0.5s; }
-        .slide.active .timeline-dot { background: var(--accent); transition-delay: calc(var(--i) * 0.2s); }
-        .timeline-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; border: 2px solid var(--accent); transition: background 0.5s ease; }
+        .slide.active .timeline-dot { background: var(--accent); }
+        .timeline-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
 
         @media (prefers-reduced-motion: reduce) {
             * { animation-duration: 0.1s !important; transition-duration: 0.1s !important; }
@@ -288,7 +294,47 @@
         <!-- 1. Capa -->
         <section class="slide active" data-phase="capa">
             <h1 class="animate-in">SPORE</h1>
-            <p class="animate-in" style="font-size: 1.25rem; font-weight: 500; color: var(--accent-light);">Do micro ao cosmos</p>
+            <p class="animate-in" style="font-size: 1.15rem; font-weight: 500; color: var(--accent-light);">Do micro ao cosmos</p>
+            <svg class="animate-in" viewBox="0 0 320 60" style="width: 35vw; min-width: 220px; max-width: 320px; height: auto;">
+                <style>
+                    @keyframes evoFloat1 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+                    @keyframes evoFloat2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+                    @keyframes evoFloat3 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+                    @keyframes evoFloat4 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+                    @keyframes evoFloat5 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+                    .evo-1 { animation: evoFloat1 5s ease-in-out infinite; }
+                    .evo-2 { animation: evoFloat2 5.5s ease-in-out infinite 0.5s; }
+                    .evo-3 { animation: evoFloat3 4.8s ease-in-out infinite 1s; }
+                    .evo-4 { animation: evoFloat4 5.2s ease-in-out infinite 1.5s; }
+                    .evo-5 { animation: evoFloat5 6s ease-in-out infinite 2s; }
+                </style>
+                <!-- Célula -->
+                <g class="evo-1" transform="translate(30, 30)">
+                    <circle cx="0" cy="0" r="14" fill="var(--accent)" opacity="0.7"/>
+                    <circle cx="-3" cy="-3" r="3" fill="#fff"/>
+                </g>
+                <!-- Criatura -->
+                <g class="evo-2" transform="translate(95, 30)">
+                    <ellipse cx="0" cy="2" rx="12" ry="8" fill="var(--accent)" opacity="0.8"/>
+                    <circle cx="8" cy="-2" r="5" fill="var(--accent)"/>
+                    <circle cx="9" cy="-3" r="1.5" fill="#fff"/>
+                </g>
+                <!-- Torre de Tribo -->
+                <g class="evo-3" transform="translate(160, 30)">
+                    <polygon points="0,-12 -12,12 12,12" fill="var(--accent)" opacity="0.8"/>
+                    <rect x="-3" y="4" width="6" height="8" fill="#fff"/>
+                </g>
+                <!-- Cidade -->
+                <g class="evo-4" transform="translate(225, 30)">
+                    <rect x="-10" y="-8" width="8" height="20" fill="var(--accent)" opacity="0.7"/>
+                    <rect x="0" y="-15" width="10" height="27" fill="var(--accent)" opacity="0.9"/>
+                </g>
+                <!-- Planeta -->
+                <g class="evo-5" transform="translate(290, 30)">
+                    <circle cx="0" cy="0" r="11" fill="var(--accent)"/>
+                    <ellipse cx="0" cy="0" rx="16" ry="5" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(-25)"/>
+                </g>
+            </svg>
             <div class="card animate-in">
                 <p>Um épico simulador de evolução criado por Will Wright e a Maxis (2008).</p>
             </div>
@@ -308,12 +354,12 @@
         <!-- 3. Fase Célula -->
         <section class="slide" data-phase="celula">
             <h2 class="animate-in">Fase Célula</h2>
-            <svg class="svg-art pulse animate-in" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="35" fill="var(--accent)" opacity="0.3"/>
-                <circle cx="50" cy="50" r="25" fill="var(--accent)" opacity="0.7"/>
-                <circle cx="40" cy="40" r="6" fill="#fff"/>
-                <circle cx="60" cy="45" r="4" fill="#fff"/>
-                <path d="M 20 50 Q 10 30 35 25" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <svg class="svg-art pulse animate-in" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="42" fill="var(--accent)" opacity="0.25"/>
+                <circle cx="60" cy="60" r="30" fill="var(--accent)" opacity="0.6"/>
+                <circle cx="48" cy="48" r="7" fill="#fff"/>
+                <circle cx="72" cy="54" r="5" fill="#fff"/>
+                <path d="M 24 60 Q 12 36 42 30" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="card animate-in">
                 <p>Nade pelas águas primordiais, coma pedaços de carne ou vegetais para crescer, desvie de predadores maiores e adicione novas partes corporais ao seu organismo.</p>
@@ -323,12 +369,12 @@
         <!-- 4. Fase Criatura -->
         <section class="slide" data-phase="creatura">
             <h2 class="animate-in">Fase Criatura</h2>
-            <svg class="svg-art sway animate-in" viewBox="0 0 100 100">
-                <ellipse cx="50" cy="55" rx="30" ry="20" fill="var(--accent)" opacity="0.8"/>
-                <circle cx="70" cy="40" r="14" fill="var(--accent)"/>
-                <circle cx="74" cy="38" r="3" fill="#fff"/>
-                <line x1="30" y1="70" x2="20" y2="90" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
-                <line x1="60" y1="70" x2="70" y2="90" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/>
+            <svg class="svg-art sway animate-in" viewBox="0 0 120 120">
+                <ellipse cx="60" cy="65" rx="36" ry="24" fill="var(--accent)" opacity="0.75"/>
+                <circle cx="84" cy="48" r="16" fill="var(--accent)"/>
+                <circle cx="89" cy="46" r="3.5" fill="#fff"/>
+                <line x1="36" y1="84" x2="24" y2="108" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+                <line x1="72" y1="84" x2="84" y2="108" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
             </svg>
             <div class="card animate-in">
                 <p>Suba à terra firme! Interaja com outras espécies através da caça (destruição) ou socialização (cantar, dançar e imitar). Ganhe pontos de DNA para evoluir pernas, braços e sentidos.</p>
@@ -338,11 +384,11 @@
         <!-- 5. Fase Tribo -->
         <section class="slide" data-phase="tribo">
             <h2 class="animate-in">Fase Tribo</h2>
-            <svg class="svg-art animate-in" viewBox="0 0 100 100">
-                <polygon points="50,20 20,70 80,70" fill="var(--accent)" opacity="0.5"/>
-                <rect x="42" y="55" width="16" height="25" fill="var(--text-main)"/>
-                <circle cx="50" cy="35" r="8" fill="var(--text-main)"/>
-                <path d="M 30 80 Q 50 60 70 80" class="flicker" stroke="#ff9800" stroke-width="4" fill="none"/>
+            <svg class="svg-art animate-in" viewBox="0 0 120 120" style="animation: sway 5s ease-in-out infinite; transform-origin: bottom center;">
+                <polygon points="60,20 20,85 100,85" fill="var(--accent)" opacity="0.45"/>
+                <rect x="51" y="65" width="18" height="20" fill="var(--text-main)"/>
+                <circle cx="60" cy="42" r="9" fill="var(--text-main)"/>
+                <path d="M 36 96 Q 60 72 84 96" class="flicker" stroke="#ff9800" stroke-width="4" fill="none"/>
             </svg>
             <div class="card animate-in">
                 <p>Abandone o instinto e forme uma sociedade! Equipe sua tribo com ferramentas, instrumentos musicais ou armas e conquiste ou alie-se às vilas vizinhas.</p>
@@ -352,13 +398,38 @@
         <!-- 6. Fase Civilização -->
         <section class="slide" data-phase="civilizacao">
             <h2 class="animate-in">Fase Civilização</h2>
-            <svg class="svg-art animate-in" viewBox="0 0 120 80" style="width: 140px; height: 80px;">
-                <rect x="10" y="30" width="20" height="50" fill="var(--accent)" opacity="0.6"/>
-                <rect x="35" y="10" width="25" height="70" fill="var(--accent)" opacity="0.8"/>
-                <rect x="65" y="25" width="30" height="55" fill="var(--accent)" opacity="0.7"/>
-                <rect x="15" y="40" width="4" height="6" class="window" style="animation-delay: 0.1s"/>
-                <rect x="45" y="20" width="5" height="8" class="window" style="animation-delay: 0.5s"/>
-                <rect x="75" y="35" width="6" height="6" class="window" style="animation-delay: 0.9s"/>
+            <svg class="svg-art animate-in" viewBox="0 0 160 100" style="width: 38vw; min-width: 200px; max-width: 300px; height: auto;">
+                <style>
+                    @keyframes cWindow1 { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+                    @keyframes cWindow2 { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+                    @keyframes cWindow3 { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.9; } }
+                    .cw-1 { fill: #fff59d; animation: cWindow1 6s ease-in-out infinite 0s; }
+                    .cw-2 { fill: #fff59d; animation: cWindow2 6s ease-in-out infinite 0.5s; }
+                    .cw-3 { fill: #fff59d; animation: cWindow3 6s ease-in-out infinite 1s; }
+                    .cw-4 { fill: #fff59d; animation: cWindow1 6s ease-in-out infinite 1.5s; }
+                    .cw-5 { fill: #fff59d; animation: cWindow2 6s ease-in-out infinite 2s; }
+                </style>
+                <!-- Prédio 1 -->
+                <rect x="10" y="40" width="18" height="60" fill="var(--accent)" opacity="0.6"/>
+                <rect x="13" y="46" width="4" height="6" class="cw-1"/><rect x="13" y="58" width="4" height="6" class="cw-2"/><rect x="13" y="70" width="4" height="6" class="cw-3"/>
+                <!-- Prédio 2 (Torre alta) -->
+                <rect x="32" y="10" width="16" height="90" fill="var(--accent)" opacity="0.9"/>
+                <line x1="40" y1="10" x2="40" y2="0" stroke="var(--accent-light)" stroke-width="2"/>
+                <circle cx="40" cy="0" r="2.5" fill="#fff" style="animation: cityLights 2s ease-in-out infinite;"/>
+                <rect x="35" y="18" width="4" height="5" class="cw-4"/><rect x="35" y="30" width="4" height="5" class="cw-5"/><rect x="35" y="42" width="4" height="5" class="cw-1"/><rect x="35" y="54" width="4" height="5" class="cw-2"/>
+                <!-- Prédio 3 -->
+                <rect x="52" y="30" width="22" height="70" fill="var(--accent)" opacity="0.7"/>
+                <rect x="56" y="38" width="5" height="6" class="cw-3"/><rect x="65" y="38" width="5" height="6" class="cw-4"/><rect x="56" y="52" width="5" height="6" class="cw-5"/><rect x="65" y="52" width="5" height="6" class="cw-1"/>
+                <!-- Prédio 4 (Antena) -->
+                <rect x="78" y="20" width="18" height="80" fill="var(--accent)" opacity="0.8"/>
+                <line x1="87" y1="20" x2="87" y2="8" stroke="var(--accent-light)" stroke-width="2"/>
+                <rect x="82" y="28" width="4" height="6" class="cw-2"/><rect x="82" y="42" width="4" height="6" class="cw-3"/><rect x="82" y="56" width="4" height="6" class="cw-4"/>
+                <!-- Prédio 5 -->
+                <rect x="100" y="45" width="20" height="55" fill="var(--accent)" opacity="0.65"/>
+                <rect x="104" y="52" width="4" height="5" class="cw-5"/><rect x="112" y="52" width="4" height="5" class="cw-1"/><rect x="104" y="64" width="4" height="5" class="cw-2"/>
+                <!-- Prédio 6 -->
+                <rect x="124" y="35" width="24" height="65" fill="var(--accent)" opacity="0.75"/>
+                <rect x="128" y="42" width="5" height="6" class="cw-3"/><rect x="138" y="42" width="5" height="6" class="cw-4"/><rect x="128" y="56" width="5" height="6" class="cw-5"/><rect x="138" y="56" width="5" height="6" class="cw-1"/>
             </svg>
             <div class="grid-cards animate-in" style="margin-bottom: 0.5rem;">
                 <div class="mini-card">⚔️ Militar</div>
@@ -373,11 +444,13 @@
         <!-- 7. Fase Espaço -->
         <section class="slide" data-phase="espaco">
             <h2 class="animate-in">Fase Espaço</h2>
-            <svg class="svg-art animate-in" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="22" fill="var(--accent)"/>
-                <ellipse cx="50" cy="50" rx="42" ry="14" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="3" transform="rotate(-20 50 50)"/>
-                <circle cx="20" cy="30" r="2" fill="#fff" class="star" style="animation-delay: 0s"/>
-                <circle cx="80" cy="70" r="2.5" fill="#fff" class="star" style="animation-delay: 0.7s"/>
+            <svg class="svg-art animate-in" viewBox="0 0 120 120" style="animation: sway 5s ease-in-out infinite; transform-origin: center;">
+                <circle cx="60" cy="60" r="26" fill="var(--accent)"/>
+                <ellipse cx="60" cy="60" rx="50" ry="16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="3.5" transform="rotate(-20 60 60)"/>
+                <circle cx="22" cy="34" r="2" fill="#fff" class="star" style="animation-delay: 0s; animation-duration: 5s;"/>
+                <circle cx="98" cy="86" r="2.5" fill="#fff" class="star" style="animation-delay: 2.5s; animation-duration: 7s;"/>
+                <circle cx="90" cy="30" r="1.8" fill="#fff" class="star" style="animation-delay: 1.2s; animation-duration: 6s;"/>
+                <circle cx="30" cy="90" r="2.2" fill="#fff" class="star" style="animation-delay: 3.8s; animation-duration: 8s;"/>
             </svg>
             <div class="card animate-in">
                 <p>Explore a galáxia inteira! Colonize planetas, faça comércio, terraforme mundos e enfrente a temível civilização dos Grox em sua jornada rumo ao centro do universo.</p>
@@ -400,12 +473,12 @@
         <!-- 9. Encerramento -->
         <section class="slide" data-phase="encerramento">
             <h2 class="animate-in">A vida encontra um caminho</h2>
-            <div class="timeline animate-in" style="--i:1">
-                <div class="timeline-step"><div class="timeline-dot"></div><span class="timeline-label">Célula</span></div>
-                <div class="timeline-step"><div class="timeline-dot"></div><span class="timeline-label">Criatura</span></div>
-                <div class="timeline-step"><div class="timeline-dot"></div><span class="timeline-label">Tribo</span></div>
-                <div class="timeline-step"><div class="timeline-dot"></div><span class="timeline-label">Civ</span></div>
-                <div class="timeline-step"><div class="timeline-dot"></div><span class="timeline-label">Espaço</span></div>
+            <div class="timeline animate-in">
+                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 0s;"></div><span class="timeline-label">Célula</span></div>
+                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 0.7s;"></div><span class="timeline-label">Criatura</span></div>
+                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 1.4s;"></div><span class="timeline-label">Tribo</span></div>
+                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 2.1s;"></div><span class="timeline-label">Civilização</span></div>
+                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 2.8s;"></div><span class="timeline-label">Espaço</span></div>
             </div>
             <div class="card animate-in">
                 <p>De um simples organismo marinho até o guardião da galáxia. Obrigado por explorar a evolução!</p>
@@ -487,7 +560,7 @@
                     this.x = Math.random() * canvas.width;
                     this.y = Math.random() * canvas.height;
                     this.size = Math.random() * 2 + 0.5;
-                    this.speedY = -(Math.random() * 0.4 + 0.1);
+                    this.speedY = -(Math.random() * 0.2 + 0.05);
                     this.opacity = Math.random() * 0.5 + 0.2;
                 }
                 update() {
