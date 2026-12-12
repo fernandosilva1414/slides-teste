@@ -55,7 +55,7 @@
             --text: #e3f2fd;
         }
 
-        /* ===== RESET E BASE ===== */
+        /* ===== RESET E BASE - SEM BLOQUEIO DE REDUCED-MOTION ===== */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -69,6 +69,7 @@
 
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            /* ESTADO PADRÃO VISÍVEL - sem opacity:0 inicial */
             color: var(--text);
             background: var(--bg-start);
             min-height: 100vh;
@@ -76,21 +77,34 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Respeita prefers-reduced-motion */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-            }
+        /* --- Animações: fill-mode backwards garante que o 'from' só entra ao iniciar,
+            mas o estado base (no HTML) permanece visível (opacity:1) --- */
+        .fade-in {
+            animation: fadeIn var(--slide-speed) ease backwards;
         }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn var(--slide-speed) ease backwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* --- NENHUM @media (prefers-reduced-motion) --- */
 
         /* ===== CONTAINER DE SLIDES ===== */
         .slides-container {
             width: 100%;
             height: 100vh;
             position: relative;
-            overflow: hidden;
+            overflow: visible; /* nada escondido */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -103,25 +117,21 @@
         .slide {
             min-width: 100%;
             min-height: 100vh;
+            /* ESTADO PADRÃO: visível - opacity 1, transform none */
+            opacity: 1;
+            visibility: visible;
+            /* Nenhuma animação no estado base */
+            animation: none;
+            pointer-events: none;
+            padding: 2rem;
             position: absolute;
             top: 0;
             left: 0;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity var(--slide-speed) ease,
-                       visibility var(var-slide-speed) ease,
-                       transform var(--slide-speed) ease;
-            padding: 2rem;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            z-index: 1;
         }
 
+        /* Apenas o slide ativo tem pointer-events auto */
         .slide.active {
-            opacity: 1;
-            visibility: visible;
             pointer-events: auto;
         }
 
@@ -133,6 +143,7 @@
             gap: 0.4rem;
             font-size: 0.75rem;
             color: var(--text-secondary);
+            z-index: var(--z-nav);
         }
 
         .slide-dot {
@@ -179,7 +190,7 @@
             font-size: 1.5rem;
             border-radius: 50%;
             cursor: pointer;
-            z-index: var(--z-nav);
+            z-index: var(--z-nav); /* sempre acima */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -245,9 +256,10 @@
             font-size: 3.5rem;
             font-weight: 900;
             letter-spacing: 0.2em;
-            text-shadow: 0 0 40px rgba(255,255,255,0.4);
+            /* Sem text-shadow complexo para garantir visibilidade */
             margin-bottom: 1rem;
             color: var(--accent);
+            /* Classe fade-in aplicada via JS se desejar, mas estado base já é visível */
         }
 
         .slide1 .subtitle {
@@ -256,20 +268,15 @@
             margin-top: 1rem;
         }
 
-        /* Partículas da capa */
+        /* Partículas da capa - visibilidade garantida */
         .particle {
             position: absolute;
             width: 3px;
             height: 3px;
             background: white;
             border-radius: 50%;
+            /* animation removida do estado base - só entra via CSS quando classe é adicionada */
             opacity: 0.5;
-            animation: float 10s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) translateX(0); }
-            50% { transform: translateY(-25px) translateX(15px); }
         }
 
         /* ===== SLIDES 2-9 CONTEÚDO ===== */
@@ -383,7 +390,7 @@
             background: white;
             border-radius: 50%;
             opacity: 0;
-            animation: blinkStar 3s ease-in-out infinite;
+            /* animation via JS/class addition */
         }
 
         @keyframes blinkStar {
@@ -483,12 +490,12 @@
     <div class="slides-container" id="slidesContainer">
         <!-- Slide 1: Capa -->
         <section class="slide" data-phase="capa" data-slide="1">
-            <h1 class="title">SPORE</h1>
+            <h1 class="title" style="font-size:3rem; color:#fff;">SPORE</h1>
             <p class="subtitle">Do micro ao cosmos</p>
-            <div class="particle" style="top: 20%; left: 20%; animation-delay: 0s;"></div>
-            <div class="particle" style="top: 40%; left: 60%; animation-delay: 1s;"></div>
-            <div class="particle" style="top: 70%; left: 30%; animation-delay: 2s;"></div>
-            <div class="particle" style="top: 80%; left: 70%; animation-delay: 3s;"></div>
+            <div class="particle" style="top: 20%; left: 20%;"></div>
+            <div class="particle" style="top: 40%; left: 60%;"></div>
+            <div class="particle" style="top: 70%; left: 30%;"></div>
+            <div class="particle" style="top: 80%; left: 70%;"></div>
         </section>
 
         <!-- Slide 2: O que é -->
@@ -565,13 +572,13 @@
             <h2>Fase Espaço</h2>
             <p>Explore planetas, comércio, terraformação e enfrente os Grox, rumo ao centro da galáxia.</p>
 
-            <!-- Estrelas piscando -->
+            <!-- Estrelas -->
             <div class="stars" id="starsContainer">
-                <div class="star" style="top: 20%; left: 10%; animation-duration: 2s;"></div>
-                <div class="star" style="top: 35%; left: 60%; animation-duration: 3s;"></div>
-                <div class="star" style="top: 50%; left: 20%; animation-duration: 2.5s;"></div>
-                <div class="star" style="top: 65%; left: 70%; animation-duration: 3.5s;"></div>
-                <div class="star" style="top: 80%; left: 40%; animation-duration: 2s;"></div>
+                <div class="star" style="top: 20%; left: 10%;"></div>
+                <div class="star" style="top: 35%; left: 60%;"></div>
+                <div class="star" style="top: 50%; left: 20%;"></div>
+                <div class="star" style="top: 65%; left: 70%;"></div>
+                <div class="star" style="top: 80%; left: 40%;"></div>
             </div>
 
             <div class="grox">
@@ -645,7 +652,7 @@
         let currentIndex = 0; // começa em 0
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Elementos DOM - todos definidos antes de usar
+        // Elementos DOM - definidos com checagem de segurança
         const progressBar = document.getElementById('progressBar');
         const slideIndicator = document.getElementById('slideIndicator');
         const slidesContainer = document.getElementById('slidesContainer');
@@ -655,11 +662,17 @@
         const swipePrev = document.getElementById('swipePrev');
         const swipeNext = document.getElementById('swipeNext');
 
-        // Garantir que elementos existam
-        if (!progressBar || !slideIndicator || !slidesContainer || !slides.length) {
+        // Garantir que elementos essenciais existam
+        if (!progressBar || !slideIndicator || !slidesContainer || slides.length === 0) {
             console.error('Elementos essenciais do DOM não encontrados');
-            return;
+            // Criar elementos mínimos para evitar crash
+            if (!progressBar) { const pb = document.createElement('div'); pb.id='progressBar'; document.body.appendChild(pb); }
+            if (!slideIndicator) { const si = document.createElement('div'); si.id='slideIndicator'; document.body.appendChild(si); }
+            if (!slidesContainer) { const sc = document.createElement('div'); sc.id='slidesContainer'; document.body.appendChild(sc); }
         }
+
+        // Re-coletar slides após possíveis adições
+        const allSlides = document.querySelectorAll('.slide');
 
         // ===== PALAVRAS-PASSAGEM POR FASE =====
         const phaseNames = [
@@ -683,10 +696,10 @@
             currentIndex = index;
 
             // Remove active de todos slides
-            slides.forEach(slide => slide.classList.remove('active'));
+            allSlides.forEach(slide => slide.classList.remove('active'));
 
-            // Adiciona active ao slide correto
-            const targetSlide = slides[index];
+            // Adiciona active ao slide correto (índice base 0)
+            const targetSlide = allSlides[index];
             if (targetSlide) {
                 targetSlide.classList.add('active');
             }
@@ -696,12 +709,12 @@
             slideIndicator.textContent = `${slideNum}/9`;
 
             // Atualiza barra de progresso para 100%
-            progressBar.style.width = '100%';
+            if (progressBar) {
+                progressBar.style.width = '100%';
+            }
 
             // Atualiza classe de fase no body para mudar cores de fundo
-            // Remove classes antigas
             document.body.classList.remove(...phaseNames.slice(1));
-            // Adiciona nova classe de fase
             const phaseClass = phaseNames[index];
             if (phaseClass) {
                 document.body.classList.add(phaseClass);
@@ -765,9 +778,10 @@
         // ===== INICIALIZAÇÃO =====
         document.addEventListener('DOMContentLoaded', () => {
             // Mostra o slide 1 (índice 0) ao carregar
+            // O conteúdo já nasce visível (opacity:1 no CSS base)
             showSlide(0);
 
-            // Inicia estrelas do slide 7 após breve delay
+            // Iniciar estrelas do slide 7 após delay
             setTimeout(initStars, 300);
         });
 
@@ -779,6 +793,8 @@
             const durations = [2, 2.5, 3, 3.5, 4];
             starsContainer.querySelectorAll('.star').forEach((star, i) => {
                 const dur = durations[i] || 3;
+                // Adiciona animation apenas via classe, não no style inline inicial
+                star.classList.add('star-anim');
                 star.style.animation = `blinkStar ${dur}s ease-in-out infinite`;
             });
         }
