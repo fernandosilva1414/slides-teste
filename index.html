@@ -18,12 +18,23 @@
         html { font-size: 16px; -webkit-text-size-adjust: 100%; }
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            color: var(--text);
-            background: var(--bg-start);
-            min-height: 100vh;
+            color: #fff;
+            background: linear-gradient(135deg, #1a0b2e, #2d0a4e);
+            min-height: 100dvh;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+            transition: background 0.8s ease;
         }
+
+        /* ===== FUNDOS POR FASE NO BODY ===== */
+        body.capa { background: linear-gradient(135deg, #1a0b2e, #2d0a4e); }
+        body.celula { background: linear-gradient(135deg, #0d1b2e, #1f2a44); }
+        body.creatura { background: linear-gradient(135deg, #1a3a2e, #2d4a3e); }
+        body.tribo { background: linear-gradient(135deg, #4a2c1a, #5d3a25); }
+        body.civilizacao { background: linear-gradient(135deg, #3a1e3e, #4d2e52); }
+        body.espaco { background: linear-gradient(135deg, #0a0a1e, #1a1030); }
+        body.editores { background: linear-gradient(135deg, #3a1e3e, #4d2e52); }
+        body.encerramento { background: linear-gradient(135deg, #1a0b2e, #2d0a4e); }
 
         /* ===== UNIDADE DE VIEWPORT ===== */
         .slides-container { width: 100%; height: 100dvh; position: relative; overflow: visible; }
@@ -97,18 +108,19 @@
         @keyframes pulseFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-35px) scale(1.15); } }
 
         /* === SLIDE 4: FASE CRIATURA === */
-        .slide[data-phase="creatura"] { --accent: #76bc29; --bg-start: #e8f5e9; --bg-end: #c8e6c9; --text: #1b5e20; }
-        .dinamic-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
-        .point-dot { width: 30px; height: 30px; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--accent); background: transparent; }
-        .tribe-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(55px, 1fr)); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
-        .tool-btn { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: transform var(--transition-speed); }
-        .tool-btn:hover { transform: scale(1.1); }
+        .slide[data-phase="creatura"] { --accent: #76bc29; --bg-start: #1a3a2e; --bg-end: #2d4a3e; --text: #e8f5e9; }
+        .dinamic-points { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
+        .point-dot { width: 30px; height: 30px; flex: 0 0 auto; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--accent); background: rgba(255,255,255,0.1); transition: background var(--transition-speed); }
+        .point-dot:hover { background: rgba(255,255,255,0.2); }
+        .tribe-tools { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
+        .tool-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #fff; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.6rem 1rem; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all var(--transition-speed); }
+        .tool-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
 
         /* === SLIDE 5: FASE TRIBO === */
-        .slide[data-phase="tribo"] { --accent: #ff8f00; --bg-start: #fff3e0; --bg-end: #ffe0b2; --text: #e65100; }
-        .cities-paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
-        .path-btn { background: var(--accent); color: #fff; border: none; padding: 0.8rem 1.2rem; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 500; text-align: center; transition: background var(--transition-speed); }
-        .path-btn:hover { background: rgba(255,255,255,0.2); }
+        .slide[data-phase="tribo"] { --accent: #ff8f00; --bg-start: #4a2c1a; --bg-end: #5d3a25; --text: #ffe0b2; }
+        .cities-paths { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
+        .path-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #fff; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1.2rem; cursor: pointer; font-size: 0.85rem; font-weight: 500; text-align: center; transition: all var(--transition-speed); }
+        .path-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
 
         /* === SLIDE 6: FASE CIVILIZAÇÃO === */
         .slide[data-phase="civilizacao"] { --accent: #9c27b0; --bg-start: #f3e5f5; --bg-end: #e1bff7; --text: #4a148c; }
@@ -127,9 +139,9 @@
         .grox svg { width: 30px; height: 30px; fill: white; }
 
         /* === SLIDE 8: EDITORES === */
-        .editor-grid-8 { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.8rem; margin: 2rem 0; max-width: 95%; justify-content: center; }
-        .editor-item-8 { background: rgba(255,255,255,0.08); padding: 0.8rem; border-radius: var(--radius); text-align: center; transition: background var(--transition-speed); }
-        .editor-item-8:hover { background: rgba(255,255,255,0.12); }
+        .editor-grid-8 { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 2rem 0; }
+        .editor-item-8 { flex: 0 0 calc(20% - 0.8rem); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: var(--radius); padding: 0.8rem; text-align: center; transition: all var(--transition-speed); }
+        .editor-item-8:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); transform: translateY(-4px); }
 
         /* === SLIDE 9: ENCERRAMENTO === */
         .slide[data-phase="encerramento"] { --accent: #ffd700; --bg-start: #2a0a3d; --bg-end: #0d0221; --text: #fff; }
