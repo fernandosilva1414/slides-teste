@@ -40,10 +40,16 @@
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             color: var(--text-main);
-            background: linear-gradient(135deg, var(--bg-start), var(--bg-end));
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
             min-height: 100vh;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Garante que o slide 1 apareça ao carregar, mesmo sem JS */
+        .slide[data-slide="1"] {
+            opacity: 1 !important;
+            transform: translateY(0) scale(1) !important;
         }
 
         /* Respeita prefers-reduced-motion */
@@ -490,7 +496,7 @@
     <!-- Contêiner de slides -->
     <div class="slides" id="slidesContainer">
         <!-- Slide 1: Capa -->
-        <section class="slide slide1 cell" id="slide1">
+        <section class="slide slide1 cell" data-slide="1">
             <h1>SPORE</h1>
             <p>Do micro ao cosmos</p>
             <div class="particle" style="top: 20%; left: 20%; animation-delay: 0s;"></div>
@@ -500,7 +506,7 @@
         </section>
 
         <!-- Slide 2: O que é -->
-        <section class="slide slide2" id="slide2">
+        <section class="slide slide2" data-slide="2">
             <div class="content-card">
                 <h2>O que é o Spore?</h2>
                 <p>Um simulador de evolução criado por Will Wright e a Maxis, lançado em 2008, onde você guia uma espécie desde um organismo microscópico até a conquista da galáxia, criando e evoluindo suas formas ao longo das cinco fases do jogo.</p>
@@ -508,7 +514,7 @@
         </section>
 
         <!-- Slide 3: Fase Célula -->
-        <section class="slide slide3" id="slide3">
+        <section class="slide slide3" data-slide="3">
             <h2>Fase Célula</h2>
             <p>Viva no oceano, coma para crescer e evolua suas partes.</p>
 
@@ -526,7 +532,7 @@
         </section>
 
         <!-- Slide 4: Fase Criatura -->
-        <section class="slide slide4 creatura" id="slide4">
+        <section class="slide slide4 creatura" data-slide="4">
             <h2>Fase Criatura</h2>
             <p>Saia para a terra, seja predador ou social, ganhe pontos de DNA para novas partes.</p>
 
@@ -542,7 +548,7 @@
         </section>
 
         <!-- Slide 5: Fase Tribo -->
-        <section class="slide slide5 tribo" id="slide5">
+        <section class="slide slide5 tribo" data-slide="5">
             <h2>Fase Tribo</h2>
             <p>Forme uma tribo, use ferramentas, alie-se ou conquiste tribos vizinhas.</p>
 
@@ -557,7 +563,7 @@
         </section>
 
         <!-- Slide 6: Fase Civilização -->
-        <section class="slide slide6 civilizacao" id="slide6">
+        <section class="slide slide6 civilizacao" data-slide="6">
             <h2>Fase Civilização</h2>
             <p>Dominar cidades por caminho militar, religioso ou econômico, e criar veículos.</p>
 
@@ -571,7 +577,7 @@
         </section>
 
         <!-- Slide 7: Fase Espaço -->
-        <section class="slide slide7 espaco" id="slide7">
+        <section class="slide slide7 espaco" data-slide="7">
             <h2>Fase Espaço</h2>
             <p>Explore planetas, comércio, terraformação e enfrente os Grox, rumo ao centro da galáxia.</p>
 
@@ -594,7 +600,7 @@
         </section>
 
         <!-- Slide 8: Editores e Criatividade -->
-        <section class="slide slide8" id="slide8">
+        <section class="slide slide8" data-slide="8">
             <h2>Editores e Criatividade</h2>
             <p>Desenhe criaturas, prédios e naves, e o jogo compartilha suas criações online (Sporepedia).</p>
 
@@ -624,7 +630,7 @@
         </section>
 
         <!-- Slide 9: Encerramento -->
-        <section class="slide slide9" id="slide9">
+        <section class="slide slide9" data-slide="9">
             <h2>A vida encontra um caminho</h2>
             <div class="timeline">
                 <div class="timeline-dot"></div>
@@ -678,18 +684,7 @@
             9: { start: '#f3e5f5', end: '#e1bff7' }     // encerramento - roxo claro
         };
 
-        // Atualiza cores de fundo ao mudar slide
-        function updateSlideBackground(slideNum) {
-            const bg = slideBackgrounds[slideNum];
-            document.body.style.background = `linear-gradient(135deg, ${bg.start}, ${bg.end})`;
-
-            // Atualiza variáveis CSS da paleta
-            document.documentElement.style.setProperty('--accent', getComputedStyle(
-                document.querySelector(`[data-slide="${slideNum}"]`), ':root'
-            ).getPropertyValue('--accent') || 'var(--accent)');
-        }
-
-        // Mostra slide atual
+        // Mostra slide atual - garante visibilidade mesmo se animação falhar
         function showSlide(n) {
             // Limita o slide
             if (n < 1) n = TOTAL_SLIDES;
@@ -700,10 +695,27 @@
             // Remove classe active de todos slides
             slides.forEach(slide => slide.classList.remove('active'));
 
-            // Adiciona classe active ao slide atual
-            const activeSlide = document.getElementById(`slide${currentSlide}`);
+            // Adiciona classe active ao slide atual usando atributo data-slide
+            const activeSlide = document.querySelector(`.slide[data-slide="${currentSlide}"]`);
             if (activeSlide) {
                 activeSlide.classList.add('active');
+            } else {
+                // Fallback: se não encontrou por data-slide, tenta por ID antigo
+                const fallbackSlide = document.getElementById(`slide${currentSlide}`);
+                if (fallbackSlide) {
+                    fallbackSlide.classList.add('active');
+                }
+            }
+
+            // Garantia máxima: garantir que o slide corrente seja visível
+            // mesmo que o CSS animation falhe (prefers-reduced-motion etc.)
+            slides.forEach(slide => {
+                slide.style.opacity = '';
+                slide.style.transform = '';
+            });
+            if (activeSlide) {
+                activeSlide.style.opacity = '1';
+                activeSlide.style.transform = 'translateY(0) scale(1)';
             }
 
             // Atualiza indicador
@@ -856,7 +868,8 @@
 
         // Inicia o sistema quando o documento carregar
         document.addEventListener('DOMContentLoaded', () => {
-            init();
+            // Garante que o slide 1 apareça ao carregar
+            showSlide(1);
             initStars();
             startProgressBar();
         });
