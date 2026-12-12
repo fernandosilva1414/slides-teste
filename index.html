@@ -275,6 +275,14 @@
         .slide.active .timeline-dot { background: var(--accent); }
         .timeline-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
 
+        html.shot *, html.shot *::before, html.shot *::after {
+            animation-duration: 0s !important;
+            animation-delay: 0s !important;
+            animation-iteration-count: 1 !important;
+            transition: none !important;
+        }
+        html.shot .slide { opacity: 1; visibility: visible; }
+
         @media (prefers-reduced-motion: reduce) {
             * { animation-duration: 0.1s !important; transition-duration: 0.1s !important; }
         }
@@ -494,6 +502,10 @@
     </nav>
 
     <script>
+        if (window.location.search.includes('shot')) {
+            document.documentElement.classList.add('shot');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const slides = document.querySelectorAll('.slide');
             const totalSlides = slides.length;
