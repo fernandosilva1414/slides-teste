@@ -53,11 +53,21 @@
         }
         .slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
 
+        /* ===== SETAS NO RODAPÉ ===== */
+        .footer-arrows { position: fixed; width: 100%; pointer-events: none; z-index: 1000; }
+        .footer-arrows .nav-control { position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 1000; cursor: pointer; transition: background var(--transition-speed), border var(--transition-speed); }
+        .footer-arrows .nav-control.next { right: 16px; left: auto; }
+        .footer-arrows .nav-control:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
+        .footer-arrows .nav-control:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
+        .footer-arrows .nav-control.prev[aria-disabled="true"], .footer-arrows .nav-control.next[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+        .footer-arrows .nav-control.prev[aria-disabled="true"] { pointer-events: auto; }
+        .footer-arrows .nav-control.next[aria-disabled="true"] { pointer-events: auto; }
+
+        /* Texto não deve ficar sob as setas */
+        .slide { padding-bottom: 110px; }
+
         /* ===== INDICADOR DE SLIDE ===== */
-        .slide-indicator { position: absolute; bottom: 1rem; display: flex; gap: 0.4rem; font-size: 0.75rem; color: #aaa; z-index: var(--z-nav); }
-        .slide-dot { width: 6px; height: 6px; border: 2px solid #aaa; border-radius: 50%; cursor: pointer; transition: background var(--transition-speed), transform var(--transition-speed); }
-        .slide-dot.active { background: var(--progress-color); transform: scale(1.3); }
-        .slide-dot:hover { transform: scale(1.2); }
+        .slide-indicator { display: none; }
 
         /* ===== BARRA DE PROGRESSO NO TOPO ===== */
         .progress-bar {
@@ -69,140 +79,70 @@
         }
         .progress-bar span { color: var(--accent); margin: 0 0.5rem; }
 
-        /* ===== SETAS NO RODAPÉ ===== */
-        .footer-arrows { position: fixed; width: 100%; pointer-events: none; z-index: 1000; }
-        .footer-arrows .nav-control { position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); color: #fff; font-size: 1.5rem; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; transition: background var(--transition-speed), border var(--transition-speed); }
-        .footer-arrows .nav-control.next { right: 16px; left: auto; }
-        .footer-arrows .nav-control:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
-        .footer-arrows .nav-control:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
-        .footer-arrows .nav-control.prev[aria-disabled="true"], .footer-arrows .nav-control.next[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
-        .footer-arrows .nav-control.prev[aria-disabled="true"] { pointer-events: auto; }
-        .footer-arrows .nav-control.next[aria-disabled="true"] { pointer-events: auto; }
-
-        /* Texto não deve ficar sob as setas */
-        .slide { padding-bottom: 110px; }
-
-        /* ===== SLIDE 1: CAPA ===== */
-        .slide[data-phase="capa"] { --accent: #ffd700; }
-        .slide1 .title {
-            font: clamp(2rem, 5vw, 4rem) "Segoe UI", system-ui, sans-serif;
-            font-weight: 900; letter-spacing: 0.2em; color: #fff;
-            text-shadow: 0 0 40px #ffd700, 0 0 80px #ff6b6b, 0 0 120px #ffb3a0;
-            margin-bottom: 1rem; text-align: center;
-        }
-        .slide1 .subtitle { font-size: 1.2rem; color: #aaa; margin-top: 1rem; text-align: center; }
-        /* Partículas ~40 da capa */
-        .particle {
-            position: absolute; width: 4px; height: 4px; background: #fff;
-            border-radius: 50%; opacity: var(--opacity, 0.6);
-            animation: floatParticle 8s ease-in-out infinite;
-        }
-        @keyframes floatParticle {
-            0%, 100% { transform: translateY(0) translateX(0); }
-            50% { transform: translateY(-40px) translateX(20px); }
-        }
-        /* Mais partículas via JS serão inseridas */
-
         /* ===== SLIDES 2-9 CONTEÚDO ===== */
         .slide h2 {
             font: clamp(1.8rem, 4vw, 2.5rem) "Segoe UI", system-ui, sans-serif;
             font-weight: 700; color: var(--accent); margin-bottom: 1.5rem; text-align: center;
         }
-        /* Texto de corpo sempre #f5f5f5 */
-        .slide p {
-            font-size: 1.1rem; line-height: 1.5; color: #f5f5f5;
-            max-width: 85%; text-align: center; margin: 0;
-        }
+        .slide p { font-size: 1.1rem; line-height: 1.5; color: #f5f5f5; max-width: 85%; text-align: center; margin: 0; }
 
-        /* Cada fase define --accent e cor do texto */
-        /* Slide 2: O que é - fundo celula (azul escuro), título com accent claro */
+        /* Cada fase define --accent */
         .slide[data-phase="celula"] { --accent: #bbdefb; }
-        /* Slide 3: Fase Célula - accent verde-água */
-        .slide[data-phase="celula"] .slide h2 { color: #4a90e2; }
-        /* Slide 4: Fase Criatura - accent verde */
         .slide[data-phase="creatura"] { --accent: #81c784; }
-        .slide[data-phase="creatura"] .slide h2 { color: #81c784; }
-        /* Slide 5: Fase Tribo - accent laranja */
         .slide[data-phase="tribo"] { --accent: #ffb74d; }
-        .slide[data-phase="tribo"] .slide h2 { color: #ffb74d; }
-        /* Slide 6: Fase Civilização - accent roxo claro */
         .slide[data-phase="civilizacao"] { --accent: #ce93d8; }
-        .slide[data-phase="civilizacao"] .slide h2 { color: #ce93d8; }
-        /* Texto de corpo slide 6 não será roxo sobre roxo -- usa var(--text-body) #f5f5f5 */
-        /* Slide 7: Fase Espaço - accent azul */
-        .slide[data-phase="espaco"] { --accent: #e3f2fd; color: #0d47a1; }
-        .slide[data-phase="espaco"] .slide h2 { color: #e3f2fd; }
-        /* Slide 8: Editores - accent amarelo */
+        .slide[data-phase="espaco"] { --accent: #e3f2fd; }
         .slide[data-phase="editores"] { --accent: #fff59d; }
-        .slide[data-phase="editores"] .slide h2 { color: #fff59d; }
-        /* Slide 9: Encerramento - accent ouro */
         .slide[data-phase="encerramento"] { --accent: #ffd700; }
-        .slide[data-phase="encerramento"] .slide h2 { color: #ffd700; }
 
-        /* ===== SLIDE 3: FASE CÉLULA - SVG da célula ===== */
+        /* Slide 3: SVG da célula */
         .cell-svg { width: 110px; height: 110px; margin: 2rem auto; }
         .slide.active .cell-svg { animation: pulseFloat 6s ease-in-out forwards; }
         @keyframes pulseFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-35px) scale(1.15); } }
 
-        /* ===== SLIDE 4: FASE CRIATURA - Pontos de DNA ===== */
+        /* Slide 4: Pontos de DNA */
         .dinamic-points { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
         .point-dot { width: 30px; height: 30px; flex: 0 0 auto; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--accent); background: rgba(255,255,255,0.1); transition: background var(--transition-speed); }
         .point-dot:hover { background: rgba(255,255,255,0.2); }
 
-        /* ===== SLIDE 5: FASE TRIBO - Ferramentas ===== */
+        /* Slide 5: Ferramentas da tribo */
         .tribe-tools { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
         .tool-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #fff; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.6rem 1rem; cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: all var(--transition-speed); }
         .tool-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
 
-        /* ===== SLIDE 6: FASE CIVILIZAÇÃO - Caminhos ===== */
+        /* Slide 6: Caminhos da civilização */
         .cities-paths { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin: 2rem 0; }
         .path-btn { flex: 0 0 auto; background: rgba(255,255,255,0.1); color: #f5f5f5; border: 2px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1.2rem; cursor: pointer; font-size: 0.85rem; font-weight: 500; text-align: center; transition: all var(--transition-speed); }
         .path-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
 
-        /* ===== SLIDE 7: FASE ESPAÇO - Estrelas ===== */
+        /* Slide 7: Estrelas e planeta */
         .stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
         .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
         .slide.active .stars .star { animation: blinkStar 3s ease-in-out forwards; }
         @keyframes blinkStar { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
-        .grox { position: absolute; bottom: 2rem; width: 75px; height: 75px; background: #2c3e50; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .grox svg { width: 30px; height: 30px; fill: #fff; }
+        .planeta { position: relative; margin: 2rem 0; }
+        .planeta svg { width: 60; height: 60; }
+        .planeta circle.cx { cx: 50; cy: 50; r: 38; fill: url(#grad); }
+        .planeta circle.orbit { cx: 50; cy: 50; r: 48; fill: none; stroke: #e0e7ff; stroke-width: 2; }
+        .planeta defs { linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"; stop.offset="0%" stop.color="#1e3a5f"; stop.offset="100%" stop.color="#2d1b4e"; }
 
-        /* ===== SLIDE 8: EDITORES - Ícones geométricos ===== */
+        /* Slide 8: Editores - ícones geométricos */
         .editor-grid-8 { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; margin: 2rem 0; }
         .editor-item-8 { flex: 0 0 calc(20% - 0.8rem); background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: var(--radius); padding: 0.8rem; text-align: center; transition: all var(--transition-speed); }
         .editor-item-8:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.5); transform: translateY(-4px); }
-        /* Ícones geométricos substituindo emojis */
         .editor-item-8 svg { width: 20px; height: 20px; margin: 0 auto 0.3rem; fill: var(--accent); }
-        .creature-icon { fill: currentColor; }
-        .building-icon { width: 18px; height: 18px; }
-        .building-icon rect { fill: var(--accent); }
-        .building-icon polygon { fill: var(--accent); }
-        .spaceship-icon { width: 18px; height: 18px; fill: var(--accent); }
 
-        /* Corrija "Predios" para "Prédios" no HTML - já ajustado no Write abaixo */
-
-        /* ===== SLIDE 9: ENCERRAMENTO - Linha do tempo ===== */
+        /* Slide 9: Linha do tempo */
         .timeline { display: flex; justify-content: center; gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; }
         .timeline-dot { width: 18px; height: 18px; border: 3px solid var(--accent); border-radius: 50%; }
         .timeline-label { font-size: 0.8rem; color: #aaa; }
 
-        /* ===== FUNDO DO RODAPÉ DAS SETAS ===== */
-        .footer-arrows { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 100%; height: 48px; pointer-events: none; z-index: 1000; }
-        .footer-arrows .nav-control { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); color: #fff; font-size: 1.5rem; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; transition: background var(--transition-speed), border var(--transition-speed); }
-        .footer-arrows .nav-control:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
-        .footer-arrows .nav-control.prev { left: 1rem; }
-        .footer-arrows .nav-control.next { right: 1rem; }
-
-        /* Esconde o indicador de slide inferior (já existe "Slide n/9" no topo) */
-        .slide-indicator { display: none; }
-
-        /* === RESPONSIVIDADE === */
+        /* ===== RESPONSIVIDADE ===== */
         @media (max-width: 640px) {
             .slide1 .title { font: clamp(2rem, 5vw, 3rem) "Segoe UI", system-ui, sans-serif; }
             .slide h2 { font: clamp(1.5rem, 4vw, 1.8rem) "Segoe UI", system-ui, sans-serif; }
             .slide p { font-size: 1rem; line-height: 1.5; max-width: 90%; }
-            /* Espaço no rodapé para as setas fixas */
-            .slide { padding: 2rem 1rem 100px 1rem; }
+            .slide { padding: 2rem 1rem 110px 1rem; }
         }
 
         /* ===== FOCUS VISIBLE ===== */
@@ -213,16 +153,11 @@
     <!-- Barra de progresso no topo -->
     <div class="progress-bar">Slide <span id="progressNum">1</span>/9</div>
 
-    <!-- Indicador de slide (escondido - já existe no topo) -->
-    <div class="slide-indicator" id="slideIndicator" style="display:none">1/9</div>
-
-    <!-- Controle de navegação -->
+    <!-- Botão Anterior -->
     <button class="nav-control prev" id="prevBtn" aria-label="Slide anterior">←</button>
-    <button class="nav-control next" id="nextBtn" aria-label="Próximo slide">→</button>
 
-    <!-- Botões laterais para swipe -->
-    <button class="swipe-btn prev" id="swipePrev" aria-label="Slide anterior">←</button>
-    <button class="swipe-btn next" id="swipeNext" aria-label="Próximo slide">→</button>
+    <!-- Botão Próximo -->
+    <button class="nav-control next" id="nextBtn" aria-label="Próximo slide">→</button>
 
     <!-- Contêiner de slides -->
     <div class="slides-container" id="slidesContainer">
@@ -230,7 +165,6 @@
         <section class="slide" data-phase="capa" data-slide="1">
             <h1 class="title">SPORE</h1>
             <p class="subtitle">Do micro ao cosmos</p>
-            <!-- 40 partículas flutuantes serão inseridas via JS -->
         </section>
 
         <!-- Slide 2: O que é -->
@@ -295,7 +229,7 @@
                 <div class="star" style="top: 65%; left: 70%;"></div>
                 <div class="star" style="top: 80%; left: 40%;"></div>
             </div>
-            <div class="planeta" style="position: relative; z-index: 2; margin: 2rem 0;">
+            <div class="planeta">
                 <svg width="60" height="60" viewBox="0 0 100 100">
                     <circle cx="50" cy="50" r="38" fill="url(#grad)"/>
                     <circle cx="50" cy="50" r="48" fill="none" stroke="#e0e7ff" stroke-width="2"/>
@@ -315,9 +249,9 @@
             <h2>Editores e Criatividade</h2>
             <p>Desenhe criaturas, prédios e naves, e o jogo compartilha suas criações online (Sporepedia).</p>
             <div class="editor-grid-8">
-                <div class="editor-item-8"><svg class="creature-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg> Criatura</div>
-                <div class="editor-item-8"><svg class="building-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M6 8h4v10h4V8z"/></svg> Prédios</div>
-                <div class="editor-item-8"><svg class="spaceship-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c5 0 8 3 8 6s-3 8-8 8-8-3-8-8 3-8 8-8zM12 12l-2-2l3-3l2 2l3 3l-2-2l-3 3z"/></svg> Naves</div>
+                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="16" cy="16" r="2"/></svg> Criatura</div>
+                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M6 8h4v10h4V8z"/></svg> Prédios</div>
+                <div class="editor-item-8"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c5 0 8 3 8 6s-3 8-8 8-8-3-8-8 3-8 8-8zM12 12l-2-2l3-3l2 2l3 3l-2-2l-3 3z"/></svg> Naves</div>
             </div>
             <p>Sua imaginação é o limite.</p>
         </section>
@@ -354,7 +288,6 @@
         // Segurança: garantir elementos mínimos
         if (progressBar === null) { const pb = document.createElement('div'); pb.id = 'progressBar'; document.body.appendChild(pb); }
         if (progressNum === null) { const pn = document.createElement('span'); pn.id = 'progressNum'; document.querySelector('.progress-bar').appendChild(pn); }
-        if (slideIndicator === null) { const si = document.createElement('div'); si.id = 'slideIndicator'; document.body.appendChild(si); }
         if (allSlides.length === 0) allSlides = document.querySelectorAll('.slide');
 
         // Re-colher slides após possíveis mudanças dinâmicas
@@ -404,7 +337,7 @@
         if (prevBtn) prevBtn.addEventListener('click', prevSlide);
         if (nextBtn) nextBtn.addEventListener('click', nextSlide);
 
-        // Botões laterais
+        // Botões laterais (mantidos para compatibilidade, mas agora só afetam via JS)
         if (swipePrev) swipePrev.addEventListener('click', prevSlide);
         if (swipeNext) swipeNext.addEventListener('click', nextSlide);
 
@@ -416,8 +349,8 @@
 
         // Touch/swipe
         let touchStartX = 0;
-        slidesContainer.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
-        slidesContainer.addEventListener('touchend', (e) => {
+        document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+        document.addEventListener('touchend', (e) => {
             const endX = e.changedTouches[0].clientX;
             const diff = touchStartX - endX;
             if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
@@ -427,26 +360,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             // Mostra slide 1 ao carregar
             showSlide(0);
-
-            // Inserir partículas da capa (~40)
-            const slide1 = document.querySelector('.slide[data-phase="capa"]');
-            if (slide1) {
-                const colors = ['#fff', '#ffd700', '#ff6b6b', '#ffb3a0', '#ffd700'];
-                for (let i = 0; i < 40; i++) {
-                    const particle = document.createElement('div');
-                    particle.className = 'particle';
-                    const size = Math.random() * 4 + 2;
-                    particle.style.width = `${size}px`;
-                    particle.style.height = `${size}px`;
-                    particle.style.left = `${Math.random() * 90 + 5}%`;
-                    particle.style.top = `${Math.random() * 90 + 5}%`;
-                    particle.style.opacity = Math.random() * 0.8 + 0.2;
-                    particle.style.animationDelay = `${i * 0.1}s`;
-                    particle.style.animationDuration = `${6 + Math.random() * 4}s`;
-                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                    slide1.appendChild(particle);
-                }
-            }
 
             // Iniciar animações após o slide ficar ativo
             setTimeout(() => { initAnimations(); }, 300);
