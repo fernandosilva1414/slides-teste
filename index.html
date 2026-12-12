@@ -287,6 +287,13 @@
         }
         html.shot .slide.active { opacity: 1; visibility: visible; }
 
+        #planet3d, #planet3d canvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * { animation-duration: 0.1s !important; transition-duration: 0.1s !important; }
         }
@@ -565,8 +572,12 @@
             });
 
             let touchStartX = 0;
-            window.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, {passive: true});
+            window.addEventListener('touchstart', (e) => {
+                if (e.target.closest && e.target.closest('#planet3d')) return;
+                touchStartX = e.changedTouches[0].screenX;
+            }, {passive: true});
             window.addEventListener('touchend', (e) => {
+                if (e.target.closest && e.target.closest('#planet3d')) return;
                 const diff = e.changedTouches[0].screenX - touchStartX;
                 if (Math.abs(diff) > 50) {
                     if (diff < 0) updateSlide(currentIndex + 1);
@@ -736,29 +747,50 @@
                         // Hide fallback SVG once 3D initializes successfully
                         if (fallback) fallback.style.display = 'none';
 
-                        // Interaction: Drag to rotate
+                        // Interaction: Drag to rotate with Pointer Events & Inertia
                         let isDragging = false;
-                        let previousMousePosition = { x: 0, y: 0 };
-                        const domElement = renderer.domElement;
+                        let previousPointerPosition = { x: 0, y: 0 };
+                        let velocityY = 0;
+                        let velocityX = 0;
+                        const maxTiltX = THREE.MathUtils.degToRad(35);
 
-                        domElement.addEventListener('pointerdown', (e) => {
-                            isDragging = true;
-                            previousMousePosition = { x: e.clientX, y: e.clientY };
+                        container.addEventListener('pointerdown', (e) => {
                             e.stopPropagation();
+                            isDragging = true;
+                            previousPointerPosition = { x: e.clientX, y: e.clientY };
+                            velocityY = 0;
+                            velocityX = 0;
+                            if (container.setPointerCapture) {
+                                container.setPointerCapture(e.pointerId);
+                            }
                         });
 
-                        window.addEventListener('pointermove', (e) => {
+                        container.addEventListener('pointermove', (e) => {
                             if (!isDragging) return;
-                            const deltaX = e.clientX - previousMousePosition.x;
-                            const deltaY = e.clientY - previousMousePosition.y;
+                            e.stopPropagation();
+                            const deltaX = e.clientX - previousPointerPosition.x;
+                            const deltaY = e.clientY - previousPointerPosition.y;
 
-                            planetGroup.rotation.y += deltaX * 0.005;
-                            planetGroup.rotation.x += deltaY * 0.005;
+                            planetGroup.rotation.y += deltaX * 0.007;
+                            planetGroup.rotation.x = Math.max(-maxTiltX, Math.min(maxTiltX, planetGroup.rotation.x + deltaY * 0.007));
 
-                            previousMousePosition = { x: e.clientX, y: e.clientY };
+                            velocityY = deltaX * 0.007;
+                            velocityX = deltaY * 0.007;
+
+                            previousPointerPosition = { x: e.clientX, y: e.clientY };
                         });
 
-                        window.addEventListener('pointerup', () => { isDragging = false; });
+                        const endDrag = (e) => {
+                            if (!isDragging) return;
+                            e.stopPropagation();
+                            isDragging = false;
+                            if (container.releasePointerCapture && e.pointerId) {
+                                try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+                            }
+                        };
+
+                        container.addEventListener('pointerup', endDrag);
+                        container.addEventListener('pointercancel', endDrag);
 
                         // Resize handling
                         window.addEventListener('resize', () => {
@@ -772,6 +804,7 @@
                         // Animation Loop
                         let lastTime = performance.now();
                         let ringOscillationTime = 0;
+                        const defaultSpeedY = 0.12;
 
                         function animatePlanet(currentTime) {
                             requestAnimationFrame(animatePlanet);
@@ -781,8 +814,15 @@
                                 const delta = (currentTime - lastTime) / 1000;
                                 lastTime = currentTime;
 
-                                if (!isDragging) {
-                                    planetGroup.rotation.y += 0.12 * delta;
+                                if (isDragging) {
+                                    // Managed in pointermove
+                                } else {
+                                    // Smooth inertia returning to default auto-rotation
+                                    velocityY += (defaultSpeedY * delta - velocityY) * 0.05;
+                                    planetGroup.rotation.y += velocityY;
+
+                                    // Return tilt gently towards neutral (0)
+                                    planetGroup.rotation.x *= 0.96;
                                 }
 
                                 ringOscillationTime += delta * 2;
