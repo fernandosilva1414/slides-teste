@@ -5,28 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spore - Das Célula ao Cosmos</title>
     <style>
-        /* ===== VARIÁVEIS E PALETAS ===== */
+        /* ===== VARIÁVEIS GLOBAIS ===== */
         :root {
-            --bg-start: #2a0a3d;
-            --bg-end: #0d0221;
-            --text-main: #f5f0e8;
-            --text-secondary: #a8a098;
-            --progress-color: #ffd700;
-            --slide-speed: 0.6s;
+            --transition-speed: 0.6s ease;
             --z-nav: 1000;
             --z-progress: 900;
+            --radius: 0.5rem;
         }
 
-        /* Paletas por fase - contraste garantido */
-        .slide[data-phase="capa"] { --accent: #ffd700; --bg-start: #2a0a3d; --bg-end: #0d0221; --text: #f5f0e8; }
-        .slide[data-phase="celula"] { --accent: #4a90e2; --bg-start: #e0f7fa; --bg-end: #b2ebf2; --text: #0d47a1; }
-        .slide[data-phase="creatura"] { --accent: #76bc29; --bg-start: #e8f5e9; --bg-end: #c8e6c9; --text: #1b5e20; }
-        .slide[data-phase="tribo"] { --accent: #ff8f00; --bg-start: #fff3e0; --bg-end: #ffe0b2; --text: #e65100; }
-        .slide[data-phase="civilizacao"] { --accent: #9c27b0; --bg-start: #f3e5f5; --bg-end: #e1bff7; --text: #4a148c; }
-        .slide[data-phase="espaco"] { --accent: #0d47a1; --bg-start: #1a237e; --bg-end: #0d1b2a; --text: #e3f2fd; }
-
         /* ===== RESET E BASE ===== */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; overflow: visible; }
         html { font-size: 16px; -webkit-text-size-adjust: 100%; }
         body {
             font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -37,122 +25,125 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* ===== SLIDES: APENAS UM VISÍVEL DECADA ===== */
-        .slides-container {
-            width: 100%;
-            height: 100vh;
-            position: relative;
-            overflow: visible;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-            gap: 1rem;
-        }
+        /* ===== UNIDADE DE VIEWPORT ===== */
+        .slides-container { width: 100%; height: 100dvh; position: relative; overflow: visible; }
 
+        /* ===== SLIDES: UM DE CADA VEZ ===== */
         .slide {
-            min-width: 100%;
-            min-height: 100vh;
-            position: absolute;
-            inset: 0; /* cobre todo o container */
-            /* ESTADO BASE: invisível até ganhar .active */
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            /* Transição entre slides */
-            transition: opacity var(--slide-speed) ease,
-                       transform var(--slide-speed) ease,
-                       visibility var(--slide-speed) ease;
+            min-width: 100%; min-height: 100dvh;
+            position: absolute; inset: 0;
+            /* Estado base: invisível */
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity var(--transition-speed),
+                       transform var(--transition-speed),
+                       visibility var(--transition-speed);
             padding: 2rem;
-            /* z-index é sobrescrito pelo .active quando necessário */
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
 
-        /* Slide ativo: fica visível com fade */
-        .slide.active {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-        }
+        /* Slide ativo: visível com fade */
+        .slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
 
         /* ===== INDICADOR DE SLIDE ===== */
-        .slide-indicator {
-            position: absolute;
-            bottom: 1rem;
-            display: flex;
-            gap: 0.4rem;
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            z-index: var(--z-nav);
-        }
-        .slide-dot { width: 6px; height: 6px; border: 2px solid var(--text-secondary); border-radius: 50%; cursor: pointer; transition: background var(--slide-speed) ease, transform var(--slide-speed) ease; }
+        .slide-indicator { position: absolute; bottom: 1rem; display: flex; gap: 0.4rem; font-size: 0.75rem; color: var(--text-secondary); z-index: var(--z-nav); }
+        .slide-dot { width: 6px; height: 6px; border: 2px solid var(--text-secondary); border-radius: 50%; cursor: pointer; transition: background var(--transition-speed), transform var(--transition-speed); }
         .slide-dot.active { background: var(--progress-color); transform: scale(1.3); }
         .slide-dot:hover { transform: scale(1.2); }
 
         /* ===== BARRA DE PROGRESSO ===== */
-        .progress-bar { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--progress-color); z-index: var(--z-progress); transition: width var(--slide-speed) ease; }
+        .progress-bar { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--progress-color); z-index: var(--z-progress); transition: width var(--transition-speed); }
 
-        /* ===== NAVEGAÇÃO (sempre visível em z-index alto) ===== */
-        .nav-control { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: none; background: rgba(0,0,0,0.5); color: var(--text-main); font-size: 1.5rem; border-radius: 50%; cursor: pointer; z-index: var(--z-nav); display: flex; align-items: center; justify-content: center; transition: background var(--slide-speed) ease; }
-        .nav-control:hover { background: rgba(0,0,0,0.7); }
-        .nav-control:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
+        /* ===== NAVEGAÇÃO: BOTÕES CIRCULARES ===== */
+        .nav-control, .swipe-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 44px; height: 44px; border: none; border-radius: 50%;
+            background: rgba(255,255,255,0.2); color: #fff;
+            font-size: 1.5rem; cursor: pointer; z-index: var(--z-nav);
+            display: flex; align-items: center; justify-content: center;
+            transition: background var(--transition-speed);
+        }
+        .nav-control:hover, .swipe-btn:hover { background: rgba(255,255,255,0.3); }
+        .nav-control:focus-visible, .swipe-btn:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
         .nav-control.prev { left: 1rem; }
         .nav-control.next { right: 1rem; }
-
-        .swipe-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: none; background: rgba(0,0,0,0.4); color: var(--text-main); font-size: 1.3rem; border-radius: 50%; cursor: pointer; z-index: var(--z-nav); display: flex; align-items: center; justify-content: center; transition: background var(--slide-speed) ease; }
-        .swipe-btn:hover { background: rgba(0,0,0,0.6); }
         .swipe-btn.prev { left: 0.8rem; }
         .swipe-btn.next { right: 0.8rem; }
 
+        /* Estados ativos/hover dos botões */
+        .nav-control.prev[aria-disabled="true"], .nav-control.next[aria-disabled="true"] {
+            opacity: 0.5; cursor: not-allowed;
+        }
+
         /* ===== SLIDE 1: CAPA ===== */
-        .slide[data-phase="capa"] { --accent: #ffd700; --bg-start: #2a0a3d; --bg-end: #0d0221; --text: #f5f0e8; }
-        .slide1 .title { font-size: 3.5rem; font-weight: 900; letter-spacing: 0.2em; margin-bottom: 1rem; color: var(--accent); }
-        .slide1 .subtitle { font-size: 1.3rem; color: var(--text-secondary); margin-top: 1rem; }
+        .slide[data-phase="capa"] { --accent: #ffd700; --bg-start: #2a0a3d; --bg-end: #0d0221; --text: #fff; }
+        .slide1 .title {
+            font: clamp(2rem, 3.5rem, 6vw) "Segoe UI", system-ui, sans-serif;
+            font-weight: 900; letter-spacing: 0.2em; color: #fff;
+            text-shadow: 0 0 40px #ffd700, 0 0 80px #ff6b6b;
+            margin-bottom: 1rem; text-align: center;
+        }
+        .slide1 .subtitle { font-size: 1.2rem; color: var(--text-secondary); margin-top: 1rem; text-align: center; }
         .particle { position: absolute; width: 3px; height: 3px; background: white; border-radius: 50%; opacity: 0.5; }
 
         /* ===== SLIDES 2-9 CONTEÚDO ===== */
-        .slide h2 { font-size: 2.2rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--accent); }
-        .slide p { font-size: 1rem; line-height: 1.6; color: var(--text); max-width: 90%; text-align: center; }
+        .slide h2 { font: clamp(1.8rem, 2.5vw, 2.2rem) "Segoe UI", system-ui, sans-serif; font-weight: 700; color: var(--accent); margin-bottom: 1.5rem; text-align: center; }
+        .slide p { font-size: 1.15rem; line-height: 1.6; color: var(--text); max-width: 85%; text-align: center; margin: 0; }
 
         /* === SLIDE 3: FASE CÉLULA === */
-        .cell-svg { width: 100px; height: 100px; margin: 2rem auto; }
-        /* Animação só roda quando o pai slide tem .active, usando fill-mode: backwards */
-        .slide.active .cell-svg { animation: pulseFloat 6s ease-in-out backwards; }
+        .slide[data-phase="celula"] { --accent: #4a90e2; --bg-start: #e0f7fa; --bg-end: #b2ebf2; --text: #0d47a1; }
+        .cell-svg { width: 110px; height: 110px; margin: 2rem auto; }
+        /* Animação pulse só quando slide ativo */
+        .slide.active .cell-svg { animation: pulseFloat 6s ease-in-out forwards; }
         @keyframes pulseFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-35px) scale(1.15); } }
 
         /* === SLIDE 4: FASE CRIATURA === */
-        .dinamic-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.8rem; margin: 2rem 0; }
-        .point-dot { width: 28px; height: 28px; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: var(--accent); }
-
-        /* === SLIDE 5: FASE TRIBO === */
-        .tribe-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(55px, 1fr)); gap: 0.8rem; margin: 2rem 0; }
-        .tool-btn { background: var(--accent); color: #fff; border: none; padding: 0.6rem; border-radius: 0.4rem; cursor: pointer; font-size: 0.8rem; transition: transform var(--slide-speed) ease; }
+        .slide[data-phase="creatura"] { --accent: #76bc29; --bg-start: #e8f5e9; --bg-end: #c8e6c9; --text: #1b5e20; }
+        .dinamic-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
+        .point-dot { width: 30px; height: 30px; border: 3px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: var(--accent); background: transparent; }
+        .tribe-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(55px, 1fr)); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
+        .tool-btn { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: var(--radius); cursor: pointer; font-size: 0.8rem; font-weight: 500; transition: transform var(--transition-speed); }
         .tool-btn:hover { transform: scale(1.1); }
 
+        /* === SLIDE 5: FASE TRIBO === */
+        .slide[data-phase="tribo"] { --accent: #ff8f00; --bg-start: #fff3e0; --bg-end: #ffe0b2; --text: #e65100; }
+        .cities-paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 2rem 0; justify-content: center; }
+        .path-btn { background: var(--accent); color: #fff; border: none; padding: 0.8rem 1.2rem; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem; font-weight: 500; text-align: center; transition: background var(--transition-speed); }
+        .path-btn:hover { background: rgba(255,255,255,0.2); }
+
         /* === SLIDE 6: FASE CIVILIZAÇÃO === */
-        .cities-paths { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 2rem 0; }
-        .path-btn { background: var(--accent); color: #fff; border: none; padding: 0.8rem; border-radius: 0.4rem; cursor: pointer; font-size: 0.8rem; text-align: center; }
+        .slide[data-phase="civilizacao"] { --accent: #9c27b0; --bg-start: #f3e5f5; --bg-end: #e1bff7; --text: #4a148c; }
+        .editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1rem; margin: 2rem 0; max-width: 95%; justify-content: center; }
+        .editor-item { background: rgba(255,255,255,0.1); padding: 1rem; border-radius: var(--radius); text-align: center; transition: background var(--transition-speed); }
+        .editor-item:hover { background: rgba(255,255,255,0.15); }
 
         /* === SLIDE 7: FASE ESPAÇO === */
+        .slide[data-phase="espaco"] { --accent: #0d47a1; --bg-start: #1a237e; --bg-end: #0d1b2a; --text: #e3f2fd; }
         .stars { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
-        .star { position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%; opacity: 1; } /* visível por padrão */
-        /* Animação blink só quando o slide 7 está ativo */
-        .slide.active .stars .star { animation: blinkStar 3s ease-in-out backwards; }
-        @keyframes blinkStar { 0%,100% { opacity: 1; } 50% { opacity: 0.8; } }
-        .grox { position: absolute; bottom: 2rem; width: 70px; height: 70px; background: #2c3e50; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .star { position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%; }
+        /* Estrelas piscam apenas quando slide ativo */
+        .slide.active .stars .star { animation: blinkStar 3s ease-in-out forwards; }
+        @keyframes blinkStar { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .grox { position: absolute; bottom: 2rem; width: 75px; height: 75px; background: #2c3e50; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .grox svg { width: 30px; height: 30px; fill: white; }
 
         /* === SLIDE 8: EDITORES === */
-        .editor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1rem; margin: 2rem 0; max-width: 95%; }
-        .editor-item { background: rgba(255,255,255,0.08); padding: 1rem; border-radius: 0.5rem; text-align: center; transition: background var(--slide-speed) ease; }
-        .editor-item:hover { background: rgba(255,255,255,0.12); }
+        .editor-grid-8 { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.8rem; margin: 2rem 0; max-width: 95%; justify-content: center; }
+        .editor-item-8 { background: rgba(255,255,255,0.08); padding: 0.8rem; border-radius: var(--radius); text-align: center; transition: background var(--transition-speed); }
+        .editor-item-8:hover { background: rgba(255,255,255,0.12); }
 
         /* === SLIDE 9: ENCERRAMENTO === */
+        .slide[data-phase="encerramento"] { --accent: #ffd700; --bg-start: #2a0a3d; --bg-end: #0d0221; --text: #fff; }
         .timeline { display: flex; justify-content: center; gap: 1.5rem; margin: 2rem 0; flex-wrap: wrap; }
         .timeline-dot { width: 18px; height: 18px; border: 3px solid var(--accent); border-radius: 50%; }
         .timeline-label { font-size: 0.8rem; color: var(--text-secondary); }
 
         /* ===== RESPONSIVIDADE ===== */
-        @media (max-width: 640px) { .slide1 .title { font-size: 2.8rem; } .slide h2 { font-size: 1.8rem; } .slide p { font-size: 0.9rem; max-width: 95%; } .nav-control, .swipe-btn { display: none; } }
+        @media (max-width: 640px) {
+            .slide1 .title { font: clamp(2rem, 5vw, 3rem) "Segoe UI", system-ui, sans-serif; }
+            .slide h2 { font: clamp(1.5rem, 4vw, 1.8rem) "Segoe UI", system-ui, sans-serif; }
+            .slide p { font-size: 1rem; line-height: 1.5; max-width: 90%; }
+            .nav-control, .swipe-btn { display: none; }
+        }
 
         /* ===== FOCUS VISIBLE ===== */
         *:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
@@ -241,7 +232,11 @@
             <h2>Fase Espaço</h2>
             <p>Explore planetas, comércio, terraformação e enfrente os Grox, rumo ao centro da galáxia.</p>
             <div class="stars" id="starsContainer">
-                <div class="star" style="top: 20%; left: 10%;"></div><div class="star" style="top: 35%; left: 60%;"></div><div class="star" style="top: 50%; left: 20%;"></div><div class="star" style="top: 65%; left: 70%;"></div><div class="star" style="top: 80%; left: 40%;"></div>
+                <div class="star" style="top: 20%; left: 10%;"></div>
+                <div class="star" style="top: 35%; left: 60%;"></div>
+                <div class="star" style="top: 50%; left: 20%;"></div>
+                <div class="star" style="top: 65%; left: 70%;"></div>
+                <div class="star" style="top: 80%; left: 40%;"></div>
             </div>
             <div class="grox"><svg width="35" height="35" viewBox="0 0 24 24" fill="white"><path d="M12 2c5 0 8 3 8 6s-3 8-8 8-8-3-8-8 3-8 8-8zM12 18c-3.3 0-6-2.7-6-6s2.7-6 6-6 6 2.7 6 6-2.7 6-6 6z"/></svg></div>
             <p>O universo está à sua espera.</p>
@@ -251,10 +246,10 @@
         <section class="slide" data-phase="editores" data-slide="8">
             <h2>Editores e Criatividade</h2>
             <p>Desenhe criaturas, prédios e naves, e o jogo compartilha suas criações online (Sporepedia).</p>
-            <div class="editor-grid">
-                <div class="editor-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18L12 6H3zm8 5h2v2h-2V8zm4 6h2v3h-2v-3zm4 4v3h2v-3h-2z"/></svg> Criatura</div>
-                <div class="editor-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="14" rx="2" fill="white"/><path d="M6 8h12v8H6V8zm3 5h2v2h-2v-2zm0 8h2v3h-2v-3z"/></svg> Predios</div>
-                <div class="editor-item"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 11V7h2v4h3v5h-2v4h-3v-5H8zm7-4h2v2h-2V9zm3 3h3v-2h-3v2zm0 7h3v-2h-3v2z"/></svg> Naves</div>
+            <div class="editor-grid-8">
+                <div class="editor-item-8"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18L12 6H3zm8 5h2v2h-2V8zm4 6h2v3h-2v-3zm4 4v3h2v-3h-2z"/></svg> Criatura</div>
+                <div class="editor-item-8"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="20" height="14" rx="2" fill="white"/><path d="M6 8h12v8H6V8zm3 5h2v2h-2v-2zm0 8h2v3h-2v-3z"/></svg> Predios</div>
+                <div class="editor-item-8"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 11V7h2v4h3v5h-2v4h-3v-5H8zm7-4h2v2h-2V9zm3 3h3v-2h-3v2zm0 7h3v-2h-3v2z"/></svg> Naves</div>
             </div>
             <p>Sua imaginação é o limite.</p>
         </section>
@@ -278,7 +273,7 @@
         let currentIndex = 0;
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        // Elementos DOM - com checagem de segurança
+        // Elementos DOM - com segurança
         const progressBar = document.getElementById('progressBar');
         const slideIndicator = document.getElementById('slideIndicator');
         const slidesContainer = document.getElementById('slidesContainer');
@@ -288,12 +283,12 @@
         const swipePrev = document.getElementById('swipePrev');
         const swipeNext = document.getElementById('swipeNext');
 
-        // Segurança: se elementos essenciais não existirem, tenta criá-los mínimos
+        // Segurança: garantir elementos mínimos
         if (progressBar === null) { const pb = document.createElement('div'); pb.id = 'progressBar'; document.body.appendChild(pb); }
         if (slideIndicator === null) { const si = document.createElement('div'); si.id = 'slideIndicator'; document.body.appendChild(si); }
         if (slidesContainer === null) { const sc = document.createElement('div'); sc.id = 'slidesContainer'; document.body.appendChild(sc); }
 
-        // Re-colhe slides caso DOM tenha sido alterado dinamicamente
+        // Re-colher slides após possíveis mudanças dinâmicas
         const slides = document.querySelectorAll('.slide');
 
         // ===== PALAVRAS-PASSAGEM POR FASE =====
@@ -301,7 +296,6 @@
 
         // ===== MOSTRAR SLIDE =====
         function showSlide(index) {
-            // Limita o índice
             if (index < 0) index = TOTAL_SLIDES - 1;
             if (index >= TOTAL_SLIDES) index = 0;
 
@@ -310,20 +304,20 @@
             // Remove .active de todos slides
             slides.forEach(slide => slide.classList.remove('active'));
 
-            // Adiciona .active ao slide correto (índice base 0)
+            // Adiciona .active ao slide correto
             const targetSlide = slides[index];
             if (targetSlide) {
                 targetSlide.classList.add('active');
             }
 
-            // Atualiza indicador (mostra índice + 1 para o usuário)
+            // Atualiza indicador
             const slideNum = index + 1;
             if (slideIndicator) slideIndicator.textContent = `${slideNum}/9`;
 
             // Atualiza barra de progresso
             if (progressBar) progressBar.style.width = '100%';
 
-            // Atualiza classe de fase no body para mudar cores de fundo
+            // Atualiza classe de fase no body
             document.body.classList.remove(...phaseNames.slice(1));
             const phaseClass = phaseNames[index];
             if (phaseClass) document.body.classList.add(phaseClass);
@@ -360,23 +354,28 @@
 
         // ===== INICIALIZAÇÃO =====
         document.addEventListener('DOMContentLoaded', () => {
-            // Mostra o slide 1 (índice 0) ao carregar
-            // O CSS base já deixa .active com opacity:1/visibility:visible
+            // Mostra slide 1 ao carregar
             showSlide(0);
 
-            // Iniciar estrelas do slide 7 após delay curto
-            setTimeout(() => { initStars(); }, 300);
+            // Iniciar animações após o slide ficar ativo
+            setTimeout(() => { initAnimations(); }, 200);
         });
 
-        // ===== INICIAR ESTrelas DO SLIDE 7 =====
-        function initStars() {
+        // ===== INICIAR ANIMAÇÕES =====
+        function initAnimations() {
+            // Célula do slide 3 pulse
+            const cellSvg = document.querySelector('.slide.active .cell-svg');
+            if (cellSvg) { cellSvg.classList.add('pulse-anim'); }
+
+            // Estrelas do slide 7 blink
             const starsContainer = document.getElementById('starsContainer');
-            if (!starsContainer) return;
-            const durations = [2, 2.5, 3, 3.5, 4];
-            starsContainer.querySelectorAll('.star').forEach((star, i) => {
-                const dur = durations[i] || 3;
-                star.style.animation = `blinkStar ${dur}s ease-in-out backwards`;
-            });
+            if (starsContainer) {
+                const durations = [2, 2.5, 3, 3.5, 4];
+                starsContainer.querySelectorAll('.star').forEach((star, i) => {
+                    const dur = durations[i] || 3;
+                    star.style.animation = `blinkStar ${dur}s ease-in-out forwards`;
+                });
+            }
         }
     </script>
 </body>
