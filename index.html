@@ -69,28 +69,18 @@
         }
         .progress-bar span { color: var(--accent); margin: 0 0.5rem; }
 
-        /* ===== NAVEGAÇÃO: BOTÕES CIRCULARES ===== */
-        .nav-control, .swipe-btn {
-            position: absolute; top: 50%; transform: translateY(-50%);
-            width: 48px; height: 48px; border: none; border-radius: 50%;
-            background: rgba(255,255,255,0.18);
-            border: 2px solid rgba(255,255,255,0.4);
-            color: #fff;
-            font-size: 1.5rem; cursor: pointer; z-index: var(--z-nav);
-            display: flex; align-items: center; justify-content: center;
-            transition: background var(--transition-speed), border var(--transition-speed);
-        }
-        .nav-control:hover, .swipe-btn:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
-        .nav-control:focus-visible, .swipe-btn:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
-        .nav-control.prev { left: 1rem; }
-        .nav-control.next { right: 1rem; }
-        .swipe-btn.prev { left: 0.8rem; }
-        .swipe-btn.next { right: 0.8rem; }
+        /* ===== SETAS NO RODAPÉ ===== */
+        .footer-arrows { position: fixed; width: 100%; pointer-events: none; z-index: 1000; }
+        .footer-arrows .nav-control { position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.4); color: #fff; font-size: 1.5rem; cursor: pointer; z-index: 1000; display: flex; align-items: center; justify-content: center; transition: background var(--transition-speed), border var(--transition-speed); }
+        .footer-arrows .nav-control.next { right: 16px; left: auto; }
+        .footer-arrows .nav-control:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.5); }
+        .footer-arrows .nav-control:focus-visible { outline: 2px solid var(--progress-color); outline-offset: 4px; }
+        .footer-arrows .nav-control.prev[aria-disabled="true"], .footer-arrows .nav-control.next[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+        .footer-arrows .nav-control.prev[aria-disabled="true"] { pointer-events: auto; }
+        .footer-arrows .nav-control.next[aria-disabled="true"] { pointer-events: auto; }
 
-        /* Desabilitar seta no slide adequado */
-        .nav-control.prev[aria-disabled="true"], .nav-control.next[aria-disabled="true"] {
-            opacity: 0.5; cursor: not-allowed;
-        }
+        /* Texto não deve ficar sob as setas */
+        .slide { padding-bottom: 110px; }
 
         /* ===== SLIDE 1: CAPA ===== */
         .slide[data-phase="capa"] { --accent: #ffd700; }
