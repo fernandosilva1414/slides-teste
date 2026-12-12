@@ -154,12 +154,12 @@
             font-weight: 800;
             color: var(--accent-light);
             text-shadow: 0 0 20px var(--accent);
-            animation: textGlow 5s ease-in-out infinite;
+            animation: textGlow 6s ease-in-out infinite;
         }
 
         @keyframes textGlow {
-            0%, 100% { text-shadow: 0 0 10px var(--accent); }
-            50% { text-shadow: 0 0 25px var(--accent); }
+            0%, 100% { text-shadow: 0 0 10px var(--accent); opacity: 0.85; }
+            50% { text-shadow: 0 0 20px var(--accent); opacity: 1; }
         }
 
         p {
@@ -239,31 +239,31 @@
         .svg-art { width: 35vw; min-width: 160px; max-width: 260px; height: auto; aspect-ratio: 4 / 3; }
 
         @keyframes pulseCell {
-            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--accent)); }
-            50% { transform: scale(1.05); filter: drop-shadow(0 0 12px var(--accent)); }
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--accent)); opacity: 0.8; }
+            50% { transform: scale(1.04); filter: drop-shadow(0 0 10px var(--accent)); opacity: 1; }
         }
-        .pulse { animation: pulseCell 4s ease-in-out infinite; transform-origin: center; }
+        .pulse { animation: pulseCell 6s ease-in-out infinite; transform-origin: center; }
 
         @keyframes blinkStar {
-            0%, 100% { opacity: 0.4; transform: scale(0.9); }
+            0%, 100% { opacity: 0.7; transform: scale(0.9); }
             50% { opacity: 1; transform: scale(1.1); }
         }
-        .star { animation: blinkStar 6s ease-in-out infinite; }
+        .star { animation: blinkStar 8s ease-in-out infinite; }
 
         @keyframes sway {
             0%, 100% { transform: rotate(-2deg); }
             50% { transform: rotate(2deg); }
         }
-        .sway { animation: sway 4.5s ease-in-out infinite; transform-origin: bottom center; }
+        .sway { animation: sway 6s ease-in-out infinite; transform-origin: bottom center; }
 
         @keyframes flicker {
-            0%, 100% { opacity: 0.9; fill: #ff9800; }
-            50% { opacity: 0.7; fill: #f44336; }
+            0%, 100% { opacity: 0.8; fill: #ff9800; }
+            50% { opacity: 1; fill: #f44336; }
         }
-        .flicker { animation: flicker 3s ease-in-out infinite; }
+        .flicker { animation: flicker 5s ease-in-out infinite; }
 
         @keyframes cityLights {
-            0%, 100% { opacity: 0.4; }
+            0%, 100% { opacity: 0.7; }
             50% { opacity: 1; }
         }
         .window { fill: #fff59d; animation: cityLights 6s ease-in-out infinite; }
@@ -295,44 +295,35 @@
         <section class="slide active" data-phase="capa">
             <h1 class="animate-in">SPORE</h1>
             <p class="animate-in" style="font-size: 1.15rem; font-weight: 500; color: var(--accent-light);">Do micro ao cosmos</p>
-            <svg class="animate-in" viewBox="0 0 320 60" style="width: 35vw; min-width: 220px; max-width: 320px; height: auto;">
+            <svg class="animate-in" viewBox="0 0 360 110" style="width:100%; max-width:340px; height:auto; display:block; margin:0 auto;">
                 <style>
-                    @keyframes evoFloat1 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-                    @keyframes evoFloat2 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-                    @keyframes evoFloat3 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-                    @keyframes evoFloat4 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-                    @keyframes evoFloat5 { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-                    .evo-1 { animation: evoFloat1 5s ease-in-out infinite; }
-                    .evo-2 { animation: evoFloat2 5.5s ease-in-out infinite 0.5s; }
-                    .evo-3 { animation: evoFloat3 4.8s ease-in-out infinite 1s; }
-                    .evo-4 { animation: evoFloat4 5.2s ease-in-out infinite 1.5s; }
-                    .evo-5 { animation: evoFloat5 6s ease-in-out infinite 2s; }
+                    .evolution-item { transform-box: fill-box; transform-origin: center; animation: float 6s ease-in-out infinite; animation-fill-mode: backwards; }
+                    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
                 </style>
-                <!-- Célula -->
-                <g class="evo-1" transform="translate(30, 30)">
-                    <circle cx="0" cy="0" r="14" fill="var(--accent)" opacity="0.7"/>
-                    <circle cx="-3" cy="-3" r="3" fill="#fff"/>
+                <g class="evolution-item" style="animation-delay: 0s" transform="translate(45, 55)">
+                    <circle r="20" fill="var(--accent)"/>
+                    <circle cx="-5" cy="-5" r="3" fill="#fff"/><circle cx="5" cy="5" r="2" fill="#fff"/>
                 </g>
-                <!-- Criatura -->
-                <g class="evo-2" transform="translate(95, 30)">
-                    <ellipse cx="0" cy="2" rx="12" ry="8" fill="var(--accent)" opacity="0.8"/>
-                    <circle cx="8" cy="-2" r="5" fill="var(--accent)"/>
-                    <circle cx="9" cy="-3" r="1.5" fill="#fff"/>
+                <path d="M75 55 h12" stroke="var(--accent)" stroke-width="2"/>
+                <g class="evolution-item" style="animation-delay: 1.2s" transform="translate(117, 55)">
+                    <ellipse rx="20" ry="14" fill="var(--accent)"/>
+                    <circle cx="8" cy="-5" r="4" fill="var(--accent)"/><circle cx="10" cy="-6" r="1.5" fill="#fff"/>
+                    <line x1="-10" y1="10" x2="-15" y2="20" stroke="var(--accent)" stroke-width="3"/>
                 </g>
-                <!-- Torre de Tribo -->
-                <g class="evo-3" transform="translate(160, 30)">
-                    <polygon points="0,-12 -12,12 12,12" fill="var(--accent)" opacity="0.8"/>
-                    <rect x="-3" y="4" width="6" height="8" fill="#fff"/>
+                <path d="M147 55 h12" stroke="var(--accent)" stroke-width="2"/>
+                <g class="evolution-item" style="animation-delay: 2.4s" transform="translate(189, 55)">
+                    <polygon points="0,-18 -18,18 18,18" fill="var(--accent)"/>
+                    <path d="M-8 18 h16" stroke="#ff9800" stroke-width="3"/>
                 </g>
-                <!-- Cidade -->
-                <g class="evo-4" transform="translate(225, 30)">
-                    <rect x="-10" y="-8" width="8" height="20" fill="var(--accent)" opacity="0.7"/>
-                    <rect x="0" y="-15" width="10" height="27" fill="var(--accent)" opacity="0.9"/>
+                <path d="M219 55 h12" stroke="var(--accent)" stroke-width="2"/>
+                <g class="evolution-item" style="animation-delay: 3.6s" transform="translate(261, 55)">
+                    <rect x="-14" y="-14" width="28" height="28" fill="var(--accent)"/>
+                    <rect x="-10" y="-10" width="6" height="6" fill="#fff59d"/><rect x="4" y="-10" width="6" height="6" fill="#fff59d"/>
                 </g>
-                <!-- Planeta -->
-                <g class="evo-5" transform="translate(290, 30)">
-                    <circle cx="0" cy="0" r="11" fill="var(--accent)"/>
-                    <ellipse cx="0" cy="0" rx="16" ry="5" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(-25)"/>
+                <path d="M291 55 h12" stroke="var(--accent)" stroke-width="2"/>
+                <g class="evolution-item" style="animation-delay: 4.8s" transform="translate(333, 55)">
+                    <circle r="14" fill="var(--accent)"/>
+                    <ellipse rx="20" ry="6" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(-20)"/>
                 </g>
             </svg>
             <div class="card animate-in">
@@ -560,7 +551,7 @@
                     this.x = Math.random() * canvas.width;
                     this.y = Math.random() * canvas.height;
                     this.size = Math.random() * 2 + 0.5;
-                    this.speedY = -(Math.random() * 0.2 + 0.05);
+                    this.speedY = -(Math.random() * 0.15 + 0.05);
                     this.opacity = Math.random() * 0.5 + 0.2;
                 }
                 update() {
