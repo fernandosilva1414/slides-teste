@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spore – Do micro ao cosmos</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
         :root {
             --bg-1: #120822;
@@ -456,14 +457,17 @@
         <!-- 7. Fase Espaço -->
         <section class="slide" data-phase="espaco">
             <h2 class="animate-in">Fase Espaço</h2>
-            <svg class="svg-art animate-in" viewBox="0 0 120 120" style="animation: sway 5s ease-in-out infinite; transform-origin: center;">
-                <circle cx="60" cy="60" r="26" fill="var(--accent)"/>
-                <ellipse cx="60" cy="60" rx="50" ry="16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="3.5" transform="rotate(-20 60 60)"/>
-                <circle cx="22" cy="34" r="2" fill="#fff" class="star" style="animation-delay: 0s; animation-duration: 5s;"/>
-                <circle cx="98" cy="86" r="2.5" fill="#fff" class="star" style="animation-delay: 2.5s; animation-duration: 7s;"/>
-                <circle cx="90" cy="30" r="1.8" fill="#fff" class="star" style="animation-delay: 1.2s; animation-duration: 6s;"/>
-                <circle cx="30" cy="90" r="2.2" fill="#fff" class="star" style="animation-delay: 3.8s; animation-duration: 8s;"/>
-            </svg>
+            <div id="planet3d" style="width: 100%; max-width: 260px; aspect-ratio: 1/1; margin: 0 auto; position: relative;"></div>
+            <div id="planetFallback">
+                <svg class="svg-art animate-in" viewBox="0 0 120 120" style="animation: sway 5s ease-in-out infinite; transform-origin: center;">
+                    <circle cx="60" cy="60" r="26" fill="var(--accent)"/>
+                    <ellipse cx="60" cy="60" rx="50" ry="16" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="3.5" transform="rotate(-20 60 60)"/>
+                    <circle cx="22" cy="34" r="2" fill="#fff" class="star" style="animation-delay: 0s; animation-duration: 5s;"/>
+                    <circle cx="98" cy="86" r="2.5" fill="#fff" class="star" style="animation-delay: 2.5s; animation-duration: 7s;"/>
+                    <circle cx="90" cy="30" r="1.8" fill="#fff" class="star" style="animation-delay: 1.2s; animation-duration: 6s;"/>
+                    <circle cx="30" cy="90" r="2.2" fill="#fff" class="star" style="animation-delay: 3.8s; animation-duration: 8s;"/>
+                </svg>
+            </div>
             <div class="card animate-in">
                 <p>Explore a galáxia inteira! Colonize planetas, faça comércio, terraforme mundos e enfrente a temível civilização dos Grox em sua jornada rumo ao centro do universo.</p>
             </div>
@@ -616,6 +620,179 @@
                 if (document.hidden) cancelAnimationFrame(animationFrameId);
                 else animateParticles();
             });
+
+            // --- Three.js Planet 3D Initialization for Slide 7 ---
+            try {
+                if (typeof THREE !== 'undefined') {
+                    const container = document.getElementById('planet3d');
+                    const fallback = document.getElementById('planetFallback');
+
+                    // WebGL support check
+                    const canvasTest = document.createElement('canvas');
+                    const gl = canvasTest.getContext('webgl') || canvasTest.getContext('experimental-webgl');
+
+                    if (gl && container) {
+                        const scene = new THREE.Scene();
+                        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+                        camera.position.z = 5.2;
+
+                        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+                        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                        renderer.setSize(container.clientWidth, container.clientHeight);
+                        container.appendChild(renderer.domElement);
+
+                        // Lights
+                        scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+                        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+                        dirLight.position.set(5, 5, 5);
+                        scene.add(dirLight);
+
+                        // Planet Texture from Canvas
+                        const planetCanvas = document.createElement('canvas');
+                        planetCanvas.width = 512;
+                        planetCanvas.height = 256;
+                        const pCtx = planetCanvas.getContext('2d');
+
+                        // Procedural bands & noise
+                        const gradient = pCtx.createLinearGradient(0, 0, 0, 256);
+                        gradient.addColorStop(0, '#0284c7');
+                        gradient.addColorStop(0.3, '#38bdf8');
+                        gradient.addColorStop(0.5, '#0369a1');
+                        gradient.addColorStop(0.75, '#0284c7');
+                        gradient.addColorStop(1, '#0f172a');
+                        pCtx.fillStyle = gradient;
+                        pCtx.fillRect(0, 0, 512, 256);
+
+                        // Add subtle noise/details
+                        for (let i = 0; i < 4000; i++) {
+                            const x = Math.random() * 512;
+                            const y = Math.random() * 256;
+                            const radius = Math.random() * 1.5;
+                            pCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.15)';
+                            pCtx.beginPath();
+                            pCtx.arc(x, y, radius, 0, Math.PI * 2);
+                            pCtx.fill();
+                        }
+
+                        const planetTexture = new THREE.CanvasTexture(planetCanvas);
+                        planetTexture.wrapS = THREE.RepeatWrapping;
+                        planetTexture.wrapT = THREE.ClampToEdgeWrapping;
+
+                        const planetGroup = new THREE.Group();
+                        scene.add(planetGroup);
+
+                        // Planet Mesh
+                        const sphereGeo = new THREE.SphereGeometry(1, 48, 48);
+                        const sphereMat = new THREE.MeshStandardMaterial({
+                            map: planetTexture,
+                            roughness: 0.8
+                        });
+                        const planetMesh = new THREE.Mesh(sphereGeo, sphereMat);
+                        planetGroup.add(planetMesh);
+
+                        // Atmosphere Mesh
+                        const atmosGeo = new THREE.SphereGeometry(1.06, 48, 48);
+                        const atmosMat = new THREE.MeshBasicMaterial({
+                            color: 0x38bdf8,
+                            transparent: true,
+                            opacity: 0.12,
+                            side: THREE.BackSide
+                        });
+                        const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+                        planetGroup.add(atmosMesh);
+
+                        // Ring Texture from Canvas
+                        const ringCanvas = document.createElement('canvas');
+                        ringCanvas.width = 256;
+                        ringCanvas.height = 256;
+                        const rCtx = ringCanvas.getContext('2d');
+                        const rGrad = rCtx.createRadialGradient(128, 128, 40, 128, 128, 128);
+                        rGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                        rGrad.addColorStop(0.4, 'rgba(56, 189, 248, 0.8)');
+                        rGrad.addColorStop(0.7, 'rgba(186, 230, 253, 0.5)');
+                        rGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                        rCtx.fillStyle = rGrad;
+                        rCtx.fillRect(0, 0, 256, 256);
+
+                        const ringTexture = new THREE.CanvasTexture(ringCanvas);
+                        const ringGeo = new THREE.RingGeometry(1.4, 2.2, 64);
+                        // Adjust UVs for radial texture if needed, or use MeshBasicMaterial
+                        const ringMat = new THREE.MeshBasicMaterial({
+                            map: ringTexture,
+                            transparent: true,
+                            opacity: 0.7,
+                            side: THREE.DoubleSide
+                        });
+                        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+                        ringMesh.rotation.x = THREE.MathUtils.degToRad(70);
+                        planetGroup.add(ringMesh);
+
+                        // Hide fallback SVG once 3D initializes successfully
+                        if (fallback) fallback.style.display = 'none';
+
+                        // Interaction: Drag to rotate
+                        let isDragging = false;
+                        let previousMousePosition = { x: 0, y: 0 };
+                        const domElement = renderer.domElement;
+
+                        domElement.addEventListener('pointerdown', (e) => {
+                            isDragging = true;
+                            previousMousePosition = { x: e.clientX, y: e.clientY };
+                            e.stopPropagation();
+                        });
+
+                        window.addEventListener('pointermove', (e) => {
+                            if (!isDragging) return;
+                            const deltaX = e.clientX - previousMousePosition.x;
+                            const deltaY = e.clientY - previousMousePosition.y;
+
+                            planetGroup.rotation.y += deltaX * 0.005;
+                            planetGroup.rotation.x += deltaY * 0.005;
+
+                            previousMousePosition = { x: e.clientX, y: e.clientY };
+                        });
+
+                        window.addEventListener('pointerup', () => { isDragging = false; });
+
+                        // Resize handling
+                        window.addEventListener('resize', () => {
+                            if (container.clientWidth > 0 && container.clientHeight > 0) {
+                                camera.aspect = container.clientWidth / container.clientHeight;
+                                camera.updateProjectionMatrix();
+                                renderer.setSize(container.clientWidth, container.clientHeight);
+                            }
+                        });
+
+                        // Animation Loop
+                        let lastTime = performance.now();
+                        let ringOscillationTime = 0;
+
+                        function animatePlanet(currentTime) {
+                            requestAnimationFrame(animatePlanet);
+
+                            // Render only when slide 7 is active and tab is visible
+                            if (!document.hidden && slides[currentIndex].getAttribute('data-phase') === 'espaco') {
+                                const delta = (currentTime - lastTime) / 1000;
+                                lastTime = currentTime;
+
+                                if (!isDragging) {
+                                    planetGroup.rotation.y += 0.12 * delta;
+                                }
+
+                                ringOscillationTime += delta * 2;
+                                ringMesh.rotation.z = Math.sin(ringOscillationTime) * 0.03;
+
+                                renderer.render(scene, camera);
+                            } else {
+                                lastTime = currentTime; // avoid jumps in delta when resuming
+                            }
+                        }
+                        requestAnimationFrame(animatePlanet);
+                    }
+                }
+            } catch (err) {
+                console.error("Erro ao inicializar planeta 3D:", err);
+            }
 
             updateSlide(currentIndex);
         });
