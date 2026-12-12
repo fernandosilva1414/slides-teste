@@ -297,33 +297,43 @@
             <p class="animate-in" style="font-size: 1.15rem; font-weight: 500; color: var(--accent-light);">Do micro ao cosmos</p>
             <svg class="animate-in" viewBox="0 0 360 110" style="width:100%; max-width:340px; height:auto; display:block; margin:0 auto;">
                 <style>
-                    .evolution-item { transform-box: fill-box; transform-origin: center; animation: float 6s ease-in-out infinite; animation-fill-mode: backwards; }
+                    .float-wrapper { animation: float 6s ease-in-out infinite; animation-fill-mode: backwards; }
                     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
                 </style>
-                <g class="evolution-item" style="animation-delay: 0s" transform="translate(45, 55)">
-                    <circle r="20" fill="var(--accent)"/>
-                    <circle cx="-5" cy="-5" r="3" fill="#fff"/><circle cx="5" cy="5" r="2" fill="#fff"/>
+                <g transform="translate(45, 55)">
+                    <g class="float-wrapper" style="animation-delay: 0s">
+                        <circle r="18" fill="var(--accent)"/>
+                        <circle cx="-5" cy="-5" r="3" fill="#fff"/><circle cx="5" cy="5" r="2" fill="#fff"/>
+                    </g>
                 </g>
                 <path d="M75 55 h12" stroke="var(--accent)" stroke-width="2"/>
-                <g class="evolution-item" style="animation-delay: 1.2s" transform="translate(117, 55)">
-                    <ellipse rx="20" ry="14" fill="var(--accent)"/>
-                    <circle cx="8" cy="-5" r="4" fill="var(--accent)"/><circle cx="10" cy="-6" r="1.5" fill="#fff"/>
-                    <line x1="-10" y1="10" x2="-15" y2="20" stroke="var(--accent)" stroke-width="3"/>
+                <g transform="translate(117, 55)">
+                    <g class="float-wrapper" style="animation-delay: 1.2s">
+                        <ellipse rx="18" ry="12" fill="var(--accent)"/>
+                        <circle cx="8" cy="-5" r="4" fill="var(--accent)"/><circle cx="10" cy="-6" r="1.5" fill="#fff"/>
+                        <line x1="-10" y1="10" x2="-15" y2="20" stroke="var(--accent)" stroke-width="3"/>
+                    </g>
                 </g>
                 <path d="M147 55 h12" stroke="var(--accent)" stroke-width="2"/>
-                <g class="evolution-item" style="animation-delay: 2.4s" transform="translate(189, 55)">
-                    <polygon points="0,-18 -18,18 18,18" fill="var(--accent)"/>
-                    <path d="M-8 18 h16" stroke="#ff9800" stroke-width="3"/>
+                <g transform="translate(189, 55)">
+                    <g class="float-wrapper" style="animation-delay: 2.4s">
+                        <polygon points="0,-18 -18,18 18,18" fill="var(--accent)"/>
+                        <path d="M-8 18 h16" stroke="#ff9800" stroke-width="3"/>
+                    </g>
                 </g>
                 <path d="M219 55 h12" stroke="var(--accent)" stroke-width="2"/>
-                <g class="evolution-item" style="animation-delay: 3.6s" transform="translate(261, 55)">
-                    <rect x="-14" y="-14" width="28" height="28" fill="var(--accent)"/>
-                    <rect x="-10" y="-10" width="6" height="6" fill="#fff59d"/><rect x="4" y="-10" width="6" height="6" fill="#fff59d"/>
+                <g transform="translate(261, 55)">
+                    <g class="float-wrapper" style="animation-delay: 3.6s">
+                        <rect x="-14" y="-14" width="28" height="28" fill="var(--accent)"/>
+                        <rect x="-10" y="-10" width="6" height="6" fill="#fff59d"/><rect x="4" y="-10" width="6" height="6" fill="#fff59d"/>
+                    </g>
                 </g>
                 <path d="M291 55 h12" stroke="var(--accent)" stroke-width="2"/>
-                <g class="evolution-item" style="animation-delay: 4.8s" transform="translate(333, 55)">
-                    <circle r="14" fill="var(--accent)"/>
-                    <ellipse rx="20" ry="6" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(-20)"/>
+                <g transform="translate(333, 55)">
+                    <g class="float-wrapper" style="animation-delay: 4.8s">
+                        <circle r="12" fill="var(--accent)"/>
+                        <ellipse rx="18" ry="5" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" transform="rotate(-20)"/>
+                    </g>
                 </g>
             </svg>
             <div class="card animate-in">
