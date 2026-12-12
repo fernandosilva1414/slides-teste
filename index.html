@@ -457,7 +457,7 @@
         <!-- 7. Fase Espaço -->
         <section class="slide" data-phase="espaco">
             <h2 class="animate-in">Fase Espaço</h2>
-            <div id="planet3d" style="width: 100%; max-width: 260px; aspect-ratio: 1/1; margin: 0 auto; position: relative;"></div>
+            <div id="planet3d" style="width: 100%; max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; position: relative; overflow: visible;"></div>
             <div id="planetFallback">
                 <svg class="svg-art animate-in" viewBox="0 0 120 120" style="animation: sway 5s ease-in-out infinite; transform-origin: center;">
                     <circle cx="60" cy="60" r="26" fill="var(--accent)"/>
@@ -634,7 +634,7 @@
                     if (gl && container) {
                         const scene = new THREE.Scene();
                         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-                        camera.position.z = 5.2;
+                        camera.position.z = 6.8;
 
                         const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
                         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -647,32 +647,39 @@
                         dirLight.position.set(5, 5, 5);
                         scene.add(dirLight);
 
-                        // Planet Texture from Canvas
+                        // Planet Texture from Canvas (6 a 8 faixas com contraste entre azul, ciano e azul-escuro + ruído suave)
                         const planetCanvas = document.createElement('canvas');
                         planetCanvas.width = 512;
                         planetCanvas.height = 256;
                         const pCtx = planetCanvas.getContext('2d');
 
-                        // Procedural bands & noise
-                        const gradient = pCtx.createLinearGradient(0, 0, 0, 256);
-                        gradient.addColorStop(0, '#0284c7');
-                        gradient.addColorStop(0.3, '#38bdf8');
-                        gradient.addColorStop(0.5, '#0369a1');
-                        gradient.addColorStop(0.75, '#0284c7');
-                        gradient.addColorStop(1, '#0f172a');
-                        pCtx.fillStyle = gradient;
-                        pCtx.fillRect(0, 0, 512, 256);
+                        const bandColors = [
+                            '#082f49', // azul-escuro petróleo
+                            '#0284c7', // azul oceano
+                            '#38bdf8', // ciano vibrante
+                            '#0c4a6e', // azul profundo
+                            '#0ea5e9', // ciano celeste
+                            '#0369a1', // azul médio
+                            '#7dd3fc', // ciano claro
+                            '#082f49'  // azul-escuro
+                        ];
+                        const bandHeight = 256 / bandColors.length;
 
-                        // Add subtle noise/details
-                        for (let i = 0; i < 4000; i++) {
-                            const x = Math.random() * 512;
-                            const y = Math.random() * 256;
-                            const radius = Math.random() * 1.5;
-                            pCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.15)';
-                            pCtx.beginPath();
-                            pCtx.arc(x, y, radius, 0, Math.PI * 2);
-                            pCtx.fill();
+                        bandColors.forEach((color, idx) => {
+                            pCtx.fillStyle = color;
+                            pCtx.fillRect(0, idx * bandHeight, 512, bandHeight + 1);
+                        });
+
+                        // Ruído suave para mesclar as faixas sem pontinhos brancos
+                        const imgData = pCtx.getImageData(0, 0, 512, 256);
+                        const d = imgData.data;
+                        for (let i = 0; i < d.length; i += 4) {
+                            const n = (Math.random() - 0.5) * 28;
+                            d[i] = Math.min(255, Math.max(0, d[i] + n));
+                            d[i+1] = Math.min(255, Math.max(0, d[i+1] + n));
+                            d[i+2] = Math.min(255, Math.max(0, d[i+2] + n));
                         }
+                        pCtx.putImageData(imgData, 0, 0);
 
                         const planetTexture = new THREE.CanvasTexture(planetCanvas);
                         planetTexture.wrapS = THREE.RepeatWrapping;
@@ -715,8 +722,7 @@
                         rCtx.fillRect(0, 0, 256, 256);
 
                         const ringTexture = new THREE.CanvasTexture(ringCanvas);
-                        const ringGeo = new THREE.RingGeometry(1.4, 2.2, 64);
-                        // Adjust UVs for radial texture if needed, or use MeshBasicMaterial
+                        const ringGeo = new THREE.RingGeometry(1.4, 2.0, 64);
                         const ringMat = new THREE.MeshBasicMaterial({
                             map: ringTexture,
                             transparent: true,
