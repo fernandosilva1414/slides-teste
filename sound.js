@@ -215,11 +215,96 @@
     }
   }
 
+  function playCreature() {
+    init();
+    if (!canPlay()) return;
+    var now = ctx.currentTime;
+    try {
+      var variation = Math.floor(Math.random() * 8);
+      if (typeof window.lastCreatureSound !== 'undefined' && variation === window.lastCreatureSound) {
+        variation = (variation + 1) % 8;
+      }
+      window.lastCreatureSound = variation;
+
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      gain.connect(masterGain);
+      osc.connect(gain);
+
+      var duration = 0.4;
+      var f1 = 100, f2 = 100;
+
+      switch (variation) {
+        case 0: // Grunhido curto
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(80, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.1);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          duration = 0.2; break;
+        case 1: // Guincho agudo
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(800, now);
+          osc.frequency.exponentialRampToValueAtTime(1600, now + 0.2);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          duration = 0.3; break;
+        case 2: // Grave borbulhante
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(40, now);
+          osc.frequency.linearRampToValueAtTime(60, now + 0.4);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.linearRampToValueAtTime(0.05, now + 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+          duration = 0.4; break;
+        case 3: // Nasal engraçada
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.linearRampToValueAtTime(400, now + 0.1);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          duration = 0.3; break;
+        case 4: // Rugido
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(60, now);
+          osc.frequency.exponentialRampToValueAtTime(100, now + 0.5);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+          duration = 0.6; break;
+        case 5: // Surpresa
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.linearRampToValueAtTime(800, now + 0.05);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          duration = 0.2; break;
+        case 6: // Gemido descendente
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(600, now);
+          osc.frequency.exponentialRampToValueAtTime(200, now + 0.7);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+          duration = 0.8; break;
+        case 7: // Duas notas
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(200, now);
+          osc.frequency.setValueAtTime(400, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          duration = 0.3; break;
+      }
+
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
   if (typeof window !== 'undefined') {
     window.SlideSound = {
       init: init,
       playSlide: playSlide,
       playTick: playTick,
+      playCreature: playCreature,
       toggleMute: toggleMute,
       isMuted: isMuted
     };

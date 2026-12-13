@@ -437,13 +437,15 @@
       document.addEventListener('visibilitychange', syncActive);
       window.addEventListener('resize', applySize);
 
-      // Eventos de Pointer e Touch para arrastar (giro no eixo Y e volta devagar ao soltar)
+      // Eventos de Pointer e Touch para arrastar
       ['touchstart', 'touchmove', 'touchend'].forEach(function (ev) {
         container.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
       });
 
+      var isMoving = false;
       container.addEventListener('pointerdown', function (e) {
         dragging = true;
+        isMoving = false;
         lastX = e.clientX;
         try { container.setPointerCapture(e.pointerId); } catch (err) {}
         e.stopPropagation();
@@ -452,6 +454,7 @@
       container.addEventListener('pointermove', function (e) {
         if (!dragging) return;
         var dx = e.clientX - lastX;
+        if (Math.abs(dx) > 3) isMoving = true;
         lastX = e.clientX;
         targetUserRotY += dx * 0.01;
         e.preventDefault();
@@ -460,8 +463,10 @@
 
       function endDrag(e) {
         if (!dragging) return;
+        if (!isMoving && window.SlideSound && typeof window.SlideSound.playCreature === 'function') {
+          window.SlideSound.playCreature();
+        }
         dragging = false;
-        // ao soltar, volta devagar para o centro/automático
         targetUserRotY = 0;
         try { container.releasePointerCapture(e.pointerId); } catch (err) {}
       }
