@@ -513,11 +513,11 @@
         <section class="slide" data-phase="encerramento">
             <h2 class="animate-in">A vida encontra um caminho</h2>
             <div class="timeline animate-in">
-                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 0s;"></div><span class="timeline-label">Célula</span></div>
-                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 0.7s;"></div><span class="timeline-label">Criatura</span></div>
-                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 1.4s;"></div><span class="timeline-label">Tribo</span></div>
-                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 2.1s;"></div><span class="timeline-label">Civilização</span></div>
-                <div class="timeline-step"><div class="timeline-dot" style="transition-delay: 2.8s;"></div><span class="timeline-label">Espaço</span></div>
+                <div class="timeline-step" data-phase="celula"><div class="timeline-dot" style="transition-delay: 0s;"></div><span class="timeline-label">Célula</span></div>
+                <div class="timeline-step" data-phase="creatura"><div class="timeline-dot" style="transition-delay: 0.7s;"></div><span class="timeline-label">Criatura</span></div>
+                <div class="timeline-step" data-phase="tribo"><div class="timeline-dot" style="transition-delay: 1.4s;"></div><span class="timeline-label">Tribo</span></div>
+                <div class="timeline-step" data-phase="civilizacao"><div class="timeline-dot" style="transition-delay: 2.1s;"></div><span class="timeline-label">Civilização</span></div>
+                <div class="timeline-step" data-phase="espaco"><div class="timeline-dot" style="transition-delay: 2.8s;"></div><span class="timeline-label">Espaço</span></div>
             </div>
             <div class="card animate-in">
                 <p>De um simples organismo marinho até o guardião da galáxia. Obrigado por explorar a evolução!</p>
@@ -888,6 +888,29 @@
             }
 
             updateSlide(currentIndex);
+
+            // --- Timeline Navigation for Slide 9 ---
+            var timelineSteps = document.querySelectorAll('.timeline-step');
+            var phaseMap = {
+                'Célula': 'celula',
+                'Criatura': 'creatura',
+                'Tribo': 'tribo',
+                'Civilização': 'civilizacao',
+                'Espaço': 'espaco'
+            };
+            timelineSteps.forEach(function(step) {
+                step.addEventListener('click', function() {
+                    var label = this.querySelector('.timeline-label').textContent;
+                    var phase = phaseMap[label];
+                    if (phase) {
+                        var targetPhaseSlide = document.querySelector('.slide[data-phase="' + phase + '"]');
+                        if (targetPhaseSlide) {
+                            var slideIndex = Array.from(slides).indexOf(targetPhaseSlide);
+                            if (slideIndex !== -1) updateSlide(slideIndex);
+                        }
+                    }
+                });
+            });
 
             // --- Diet Selector for Slide 4 (Creature) ---
             var dietBtns = document.querySelectorAll('.diet-btn');

@@ -113,6 +113,7 @@
         }
         matSkin.color.set(color);
         matSkinDark.color.set(darkColor);
+        say('Dieta setada para: ' + diet);
       };
 
       // Sombra no chão
