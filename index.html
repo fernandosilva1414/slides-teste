@@ -271,10 +271,21 @@
 
         .timeline { display: flex; justify-content: space-between; width: 100%; max-width: 34rem; margin: 0.5rem 0; position: relative; }
         .timeline::before { content: ''; position: absolute; top: 12px; left: 5%; right: 5%; height: 2px; background: var(--card-border); z-index: 1; }
-        .timeline-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
-        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; border: 2px solid var(--accent); transition: background 0.5s ease; }
-        .slide.active .timeline-dot { background: var(--accent); }
-        .timeline-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
+        .timeline-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; background: none; border: none; cursor: pointer; padding: 0; font: inherit; color: inherit; outline: none; }
+        .timeline-dot { width: 24px; height: 24px; border-radius: 50%; background: #1e293b; border: 2px solid var(--accent); transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease; }
+        .timeline-step:hover .timeline-dot, .timeline-step:focus-visible .timeline-dot { transform: scale(1.15); }
+        .timeline-step:active .timeline-dot { transform: scale(0.95); }
+        .timeline-step.active .timeline-dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .timeline-label { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; transition: color 0.3s ease, font-weight 0.3s ease; }
+        .timeline-step.active .timeline-label { color: #fff; font-weight: 700; }
+
+        /* Botoes de selecao de dieta */
+        .diet-selector { display: flex; gap: 0.5rem; justify-content: center; margin: 0.4rem 0 0 0; z-index: 10; position: relative; }
+        .diet-btn { border: 1px solid var(--card-border); background: rgba(0, 0, 0, 0.3); color: var(--text-muted); padding: 0.4rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; outline: none; display: flex; align-items: center; gap: 0.3rem; }
+        .diet-btn:active { transform: scale(0.95); }
+        .diet-btn[data-diet="carnivore"].active { background: rgba(220, 38, 38, 0.4); border-color: #ef4444; color: #fff; box-shadow: 0 0 8px rgba(239, 68, 68, 0.5); }
+        .diet-btn[data-diet="omnivore"].active { background: rgba(147, 51, 234, 0.4); border-color: #a855f7; color: #fff; box-shadow: 0 0 8px rgba(168, 85, 247, 0.5); }
+        .diet-btn[data-diet="herbivore"].active { background: rgba(37, 99, 235, 0.4); border-color: #3b82f6; color: #fff; box-shadow: 0 0 8px rgba(59, 130, 246, 0.5); }
 
         html.shot .slide:not(.active) {
             display: none !important;
@@ -396,6 +407,11 @@
                 <line x1="36" y1="84" x2="24" y2="108" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
                 <line x1="72" y1="84" x2="84" y2="108" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
             </svg>
+            <div class="diet-selector animate-in">
+                <button class="diet-btn" data-diet="carnivore">🍖 Carnívoro</button>
+                <button class="diet-btn" data-diet="omnivore">🥜 Onívoro</button>
+                <button class="diet-btn" data-diet="herbivore">🌿 Herbívoro</button>
+            </div>
             <div class="card animate-in">
                 <p>Suba à terra firme! Interaja com outras espécies através da caça (destruição) ou socialização (cantar, dançar e imitar). Ganhe pontos de DNA para evoluir pernas, braços e sentidos.</p>
             </div>
@@ -553,6 +569,32 @@
 
                 prevBtn.disabled = currentIndex === 0;
                 nextBtn.disabled = currentIndex === totalSlides - 1;
+
+                // Update timeline highlight only for Slide 9
+                if (currentIndex === 8) {
+                    timelineSteps.forEach(function(step) {
+                        step.classList.remove('active');
+                        var stepPhase = step.getAttribute('data-phase');
+                        if (slides[currentIndex].getAttribute('data-phase') === stepPhase) {
+                            step.classList.add('active');
+                        }
+                    });
+                }
+
+                // Update diet selector enabled states for Slide 4
+                if (currentIndex === 3 || currentIndex === 8) {
+                    dietBtns.forEach(function(btn) {
+                        btn.style.removeProperty('opacity');
+                        btn.disabled = false;
+                        btn.style.removeProperty('cursor');
+                    });
+                } else {
+                    dietBtns.forEach(function(btn) {
+                        btn.style.opacity = '0.4';
+                        btn.disabled = true;
+                        btn.style.cursor = 'not-allowed';
+                    });
+                }
             }
 
             // Suporte inicial a hash na URL (ex: #3 abre direto no slide 3)
@@ -846,6 +888,19 @@
             }
 
             updateSlide(currentIndex);
+
+            // --- Diet Selector for Slide 4 (Creature) ---
+            var dietBtns = document.querySelectorAll('.diet-btn');
+            dietBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var diet = this.getAttribute('data-diet');
+                    dietBtns.forEach(function(b) { b.classList.remove('active'); });
+                    if (window.setCreatureDiet && typeof window.setCreatureDiet === 'function') {
+                        window.setCreatureDiet(diet);
+                    }
+                    this.classList.add('active');
+                });
+            });
         });
     </script>
 </body>

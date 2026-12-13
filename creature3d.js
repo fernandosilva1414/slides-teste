@@ -103,6 +103,18 @@
       var matSkinDark = new THREE.MeshStandardMaterial({ color: 0x3b4a1e, roughness: 0.7 });
       var matShadow = new THREE.MeshBasicMaterial({ color: 0x112211, transparent: true, opacity: 0.35 });
 
+      window.setCreatureDiet = function(diet) {
+        var color, darkColor;
+        switch(diet) {
+          case 'carnivore': color = 0x880000; darkColor = 0x440000; break;
+          case 'omnivore': color = 0x663399; darkColor = 0x331a4d; break;
+          case 'herbivore': color = 0x004488; darkColor = 0x002244; break;
+          default: color = 0x556b2f; darkColor = 0x3b4a1e;
+        }
+        matSkin.color.set(color);
+        matSkinDark.color.set(darkColor);
+      };
+
       // Sombra no chão
       var shadowMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), matShadow);
       shadowMesh.rotation.x = -Math.PI / 2;
