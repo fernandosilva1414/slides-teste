@@ -28,7 +28,7 @@
   function updateVolume() {
     if (!masterGain || !audioCtx) return;
     const now = audioCtx.currentTime;
-    const targetGain = isMuted() ? 0.0001 : 0.05;
+    const targetGain = isMuted() ? 0.0001 : 0.6;
     masterGain.gain.cancelScheduledValues(now);
     masterGain.gain.setTargetAtTime(targetGain, now, 0.2);
   }
@@ -45,7 +45,7 @@
       masterGain.connect(audioCtx.destination);
 
       // Fade-in inicial de 3s ao começar
-      masterGain.gain.setTargetAtTime(isMuted() ? 0.0001 : 0.05, audioCtx.currentTime, 0.8);
+      masterGain.gain.setTargetAtTime(isMuted() ? 0.0001 : 0.6, audioCtx.currentTime, 0.8);
 
       startMusicLoop();
       startArpeggioLoop();
@@ -121,7 +121,7 @@
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.015, now + 0.05);
+    gain.gain.linearRampToValueAtTime(0.05, now + 0.05);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
 
     osc.connect(gain);

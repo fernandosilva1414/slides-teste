@@ -17,7 +17,7 @@
 
     function initCell3D() {
       // Localizar o slide correto
-      let slide = document.querySelector('.slide[data-phase="celula"]');
+      let slide = (function(){ const s = document.querySelector('.slide .cell-svg'); return s ? s.closest('.slide') : null; })() || document.querySelector('.slide[data-phase="celula"]');
       if (!slide) {
         slide = document.querySelector('.slide .cell-svg');
       }
