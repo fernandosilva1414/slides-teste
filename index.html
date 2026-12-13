@@ -515,6 +515,7 @@
         <button class="nav-btn" id="nextBtn" aria-label="Próximo">→</button>
     </nav>
 
+    <script src="sound.js"></script>
     <script>
         if (window.location.search.includes('shot')) {
             document.documentElement.classList.add('shot');
@@ -565,6 +566,7 @@
 
             prevBtn.addEventListener('click', () => updateSlide(currentIndex - 1));
             nextBtn.addEventListener('click', () => updateSlide(currentIndex + 1));
+            (function () { const baseUpdate = updateSlide; let soundOn = false; const unlock = () => { if (window.SlideSound) SlideSound.init(); soundOn = true; }; ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlock, { once: true, passive: true })); updateSlide = function (newIndex) { const before = currentIndex; baseUpdate(newIndex); if (soundOn && currentIndex !== before && window.SlideSound) SlideSound.playSlide(currentIndex, currentIndex > before ? 1 : -1); }; [prevBtn, nextBtn].forEach(b => b.addEventListener("pointerdown", () => { if (soundOn && window.SlideSound) SlideSound.playTick(); })); })();
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'ArrowRight' || e.key === 'PageDown') updateSlide(currentIndex + 1);
