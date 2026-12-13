@@ -1,273 +1,251 @@
-// Célula 3D para slide Fase Célula
-(function() {
+// Célula 3D para o slide "Fase Célula" (v2)
+(function () {
   'use strict';
 
-  try {
-    if (typeof THREE === 'undefined') {
-      console.warn('Three.js (global r128) não encontrado. Cell3D não será carregada.');
-      return;
-    }
-
-    // Iniciar quando o DOM estiver pronto
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initCell3D);
-    } else {
-      initCell3D();
-    }
-
-    function initCell3D() {
-      // Localizar o slide correto
-      let slide = (function(){ const s = document.querySelector('.slide .cell-svg'); return s ? s.closest('.slide') : null; })() || document.querySelector('.slide[data-phase="celula"]');
-      if (!slide) {
-        slide = document.querySelector('.slide .cell-svg');
-      }
-      if (!slide || !slide.closest('.slide')) {
+  function start() {
+    try {
+      if (typeof THREE === 'undefined') {
+        console.warn('Three.js não encontrado. Célula 3D desativada.');
         return;
       }
 
-      const slideElement = slide.closest('.slide');
+      // 1. Localizar o slide: o que contém o SVG .cell-svg
+      var svgEl = document.querySelector('.slide .cell-svg');
+      var slide = svgEl ? svgEl.closest('.slide') : null;
+      if (!slide) {
+        var candidates = document.querySelectorAll('.slide[data-phase="celula"]');
+        slide = candidates.length ? candidates[candidates.length - 1] : null;
+        if (slide) svgEl = slide.querySelector('svg');
+      }
+      if (!slide) return;
 
-      // Criar container 3D
-      const container = document.createElement('div');
+      // 2. Container
+      var container = document.createElement('div');
       container.id = 'cell3d';
-      container.style.cssText = `
-        width: 100%;
-        max-width: 300px;
-        aspect-ratio: 1/1;
-        margin: 0 auto;
-        touch-action: none;
-        user-select: none;
-      `;
-
-      // Inserir antes do SVG original
-      const svgEl = slide.querySelector('.cell-svg');
-      if (svgEl) {
-        slideElement.insertBefore(container, svgEl);
+      container.style.cssText =
+        'width:100%;max-width:300px;aspect-ratio:1/1;margin:0 auto;' +
+        'touch-action:none;user-select:none;-webkit-user-select:none;' +
+        '-webkit-tap-highlight-color:transparent;position:relative;';
+      if (svgEl && svgEl.parentNode === slide) {
+        slide.insertBefore(container, svgEl);
+      } else if (svgEl && svgEl.parentNode) {
+        svgEl.parentNode.insertBefore(container, svgEl);
       } else {
-        slideElement.appendChild(container);
+        slide.appendChild(container);
       }
 
-      // CSS inline para o container
-      const style = document.createElement('style');
-      style.textContent = `
-        #cell3d {
-          position: relative;
-        }
-        #cell3d canvas {
-          border-radius: 50%;
-          cursor: grab;
-        }
-        #cell3d canvas:active {
-          cursor: grabbing;
-        }
-      `;
-      container.appendChild(style);
-
-      // Criar cena
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-      camera.position.z = 4.6;
-
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // 3. Renderer (se falhar, remove o container e mantém o SVG)
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      } catch (err) {
+        console.warn('WebGL indisponível:', err);
+        container.remove();
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.domElement.style.cssText = 'display:block;width:100%;height:100%;border-radius:50%;cursor:grab;';
       container.appendChild(renderer.domElement);
 
-      // Membrana
-      const membraneGeo = new THREE.SphereGeometry(1, 48, 48);
-      const membraneMat = new THREE.MeshStandardMaterial({
-        color: 0x88ddcc,
-        transparent: true,
-        opacity: 0.45,
-        roughness: 0.3,
-      });
-      const membrane = new THREE.Mesh(membraneGeo, membraneMat);
-      scene.add(membrane);
+      function currentSize() {
+        return container.clientWidth > 10 ? container.clientWidth : 280;
+      }
+      function applySize() {
+        var s = currentSize();
+        renderer.setSize(s, s, false);
+      }
+      applySize();
 
-      // Núcleo
-      const nucleusGeo = new THREE.SphereGeometry(0.38, 32, 32);
-      const nucleusMat = new THREE.MeshStandardMaterial({
-        color: 0x556677,
-        transparent: true,
-        opacity: 0.7,
-        roughness: 0.5,
-        emissive: 0x112233,
-        emissiveIntensity: 0.2,
-      });
-      const nucleus = new THREE.Mesh(nucleusGeo, nucleusMat);
-      scene.add(nucleus);
+      // 4. Cena
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.z = 4.6;
 
-      // Organelas orbitantes
-      const organelles = [];
-      const colors = [0xff6b6b, 0x4ecdc4, 0xffe66d, 0x95e1d3, 0xf38181, 0xaa96da];
+      var group = new THREE.Group();
+      scene.add(group);
 
-      for (let i = 0; i < 7; i++) {
-        const radius = 0.08 + Math.random() * 0.06;
-        const geometry = new THREE.SphereGeometry(radius, 16, 16);
-        const material = new THREE.MeshStandardMaterial({
-          color: colors[i % colors.length],
-          roughness: 0.4,
-        });
-        const organelle = new THREE.Mesh(geometry, material);
+      var membrane = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 48, 48),
+        new THREE.MeshStandardMaterial({
+          color: 0x66e0cc,
+          emissive: 0x0a3b36,
+          emissiveIntensity: 0.6,
+          transparent: true,
+          opacity: 0.45,
+          roughness: 0.3,
+          depthWrite: false
+        })
+      );
+      group.add(membrane);
 
-        // Posição inicial aleatória dentro da membrana
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.random() * Math.PI;
-        const r = Math.random() * 0.7;
-        organelle.position.set(
+      var nucleus = new THREE.Mesh(
+        new THREE.SphereGeometry(0.38, 32, 32),
+        new THREE.MeshStandardMaterial({
+          color: 0x4d6a8a,
+          emissive: 0x16304a,
+          emissiveIntensity: 0.5,
+          roughness: 0.5
+        })
+      );
+      group.add(nucleus);
+
+      var halo = new THREE.Mesh(
+        new THREE.SphereGeometry(1.12, 48, 48),
+        new THREE.MeshBasicMaterial({
+          color: 0x88ffe6,
+          transparent: true,
+          opacity: 0.12,
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+      );
+      group.add(halo);
+
+      var colors = [0xff6b6b, 0x4ecdc4, 0xffe66d, 0x95e1d3, 0xf38181, 0xaa96da, 0xffb86b];
+      var organelles = [];
+      for (var i = 0; i < 7; i++) {
+        var mesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08 + Math.random() * 0.06, 16, 16),
+          new THREE.MeshStandardMaterial({ color: colors[i % colors.length], roughness: 0.4 })
+        );
+        var r = 0.5 + Math.random() * 0.25;
+        var theta = Math.random() * Math.PI * 2;
+        var phi = Math.acos(2 * Math.random() - 1);
+        var base = new THREE.Vector3(
           r * Math.sin(phi) * Math.cos(theta),
           r * Math.sin(phi) * Math.sin(theta),
           r * Math.cos(phi)
         );
-
-        // Propriedades de órbita
-        organelle.userData = {
-          orbitSpeed: 0.3 + Math.random() * 0.4,
-          orbitAxis: new THREE.Vector3(
-            Math.random() - 0.5,
-            Math.random() - 0.5,
-            Math.random() - 0.5
-          ).normalize(),
-        };
-
-        scene.add(organelle);
-        organelles.push(organelle);
+        mesh.position.copy(base);
+        group.add(mesh);
+        organelles.push({
+          mesh: mesh,
+          base: base,
+          axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+          speed: 0.25 + Math.random() * 0.45,
+          phase: Math.random() * Math.PI * 2
+        });
       }
 
-      // Halo
-      const haloGeo = new THREE.SphereGeometry(1.12, 64, 64);
-      const haloMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.1,
-        side: THREE.BackSide,
-      });
-      const halo = new THREE.Mesh(haloGeo, haloMat);
-      scene.add(halo);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+      var sun = new THREE.DirectionalLight(0xffffff, 1.1);
+      sun.position.set(2, 3, 4);
+      scene.add(sun);
 
-      // Luzes
-      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-      scene.add(ambientLight);
+      // 5. Estado e interação
+      var rafId = null;
+      var running = false;
+      var lastTime = 0;
+      var elapsed = 0;
+      var dragging = false;
+      var lastX = 0;
+      var lastY = 0;
+      var spinY = 0;
+      var svgHidden = false;
 
-      const directionalLight = new THREE.DirectionalLight(0xffffff, 1.1);
-      directionalLight.position.set(2, 3, 4);
-      scene.add(directionalLight);
-
-      let isRunning = false;
-      let isPaused = false;
-      let lastTime = 0;
-      let rotationY = 0;
-      let isDragging = false;
-      let previousMouseX = 0;
-      let autoRotateSpeed = 0.08;
-
-      // Loop de animação
-      function animate(time) {
-        requestAnimationFrame(animate);
-
-        if (!isRunning || isPaused) return;
-
-        const delta = (time - lastTime) / 1000;
-        lastTime = time;
-
-        // Pulsar membrana
-        const pulse = 1 + Math.sin(time * 0.00157) * 0.025; // 4 seconds cycle
+      function renderFrame(dt) {
+        elapsed += dt;
+        var pulse = 1 + Math.sin(elapsed * (Math.PI * 2 / 4)) * 0.03; // ciclo de 4s
         membrane.scale.set(pulse, pulse, pulse);
 
-        // Rotação suave
-        if (!isDragging) {
-          rotationY += autoRotateSpeed * delta;
+        if (!dragging) {
+          group.rotation.y += 0.15 * dt;
+          group.rotation.x *= 0.96;
         }
 
-        scene.rotation.y = rotationY;
-
-        // Organelas orbitando
-        organelles.forEach(organelle => {
-          const userData = organelle.userData;
-          organelle.rotateOnAxis(
-            userData.orbitAxis,
-            userData.orbitSpeed * delta * 0.5
-          );
-        });
+        for (var k = 0; k < organelles.length; k++) {
+          var o = organelles[k];
+          o.mesh.position.copy(o.base).applyAxisAngle(o.axis, o.phase + elapsed * o.speed);
+        }
 
         renderer.render(scene, camera);
+
+        if (!svgHidden && svgEl) {
+          svgEl.style.display = 'none';
+          svgHidden = true;
+        }
       }
 
-      // Ativar quando o slide ficar visível
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach(mutation => {
-          mutation.addedNodes.forEach(node => {
-            if (node === slideElement && !isRunning) {
-              isRunning = true;
-              lastTime = performance.now();
-              animate(lastTime);
-            }
-          });
+      function loop(now) {
+        if (!running) return;
+        var dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+        renderFrame(dt);
+        rafId = requestAnimationFrame(loop);
+      }
 
-          // Verificar mudança de classe active
-          const wasActive = slideElement.classList.contains('active');
-          const nowActive = slideElement.classList.contains('active');
-          if (nowActive && wasActive !== nowActive && isRunning) {
-            isPaused = false;
-          } else if (!nowActive && wasActive !== nowActive && isRunning) {
-            isPaused = true;
-          }
-        });
-      });
+      function startLoop() {
+        if (running) return;
+        running = true;
+        applySize();
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
 
-      observer.observe(slideElement, {
+      function stopLoop() {
+        running = false;
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      function syncActive() {
+        var active = slide.classList.contains('active') && !document.hidden;
+        if (active) startLoop();
+        else stopLoop();
+      }
+
+      new MutationObserver(syncActive).observe(slide, {
         attributes: true,
-        childList: true,
-        subtree: true,
+        attributeFilter: ['class']
+      });
+      document.addEventListener('visibilitychange', syncActive);
+      window.addEventListener('resize', function () {
+        applySize();
       });
 
-      // Redimensionar
-      window.addEventListener('resize', () => {
-        if (slideElement.clientWidth > 0) {
-          camera.aspect = slideElement.clientWidth / slideElement.clientHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(slideElement.clientWidth, slideElement.clientHeight);
-        }
+      // Impede que arrastar a célula dispare a troca de slide (swipe)
+      ['touchstart', 'touchmove', 'touchend'].forEach(function (ev) {
+        container.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
       });
 
-      // Interatividade com Pointer Events
-      container.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        previousMouseX = e.clientX;
-        container.setPointerCapture(e.pointerId);
+      container.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        try { container.setPointerCapture(e.pointerId); } catch (err) {}
+        e.stopPropagation();
       });
 
-      container.addEventListener('pointermove', (e) => {
-        if (!isDragging) return;
-
-        const deltaX = e.clientX - previousMouseX;
-        scene.rotation.y += deltaX * 0.01;
-
+      container.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        group.rotation.y += dx * 0.01;
+        group.rotation.x = Math.max(-0.6, Math.min(0.6, group.rotation.x + dy * 0.01));
         e.preventDefault();
         e.stopPropagation();
       });
 
-      container.addEventListener('pointerup', (e) => {
-        isDragging = false;
-        container.releasePointerCapture(e.pointerId);
-      });
-
-      container.addEventListener('pointercancel', (e) => {
-        isDragging = false;
-        container.releasePointerCapture(e.pointerId);
-      });
-
-      // Esconder SVG original após a primeira renderização bem-sucedida
-      if (svgEl) {
-        const checkRender = setInterval(() => {
-          if (renderer.domElement.width > 0 && renderer.domElement.height > 0) {
-            clearInterval(checkRender);
-            svgEl.style.display = 'none';
-          }
-        }, 100);
+      function endDrag(e) {
+        dragging = false;
+        try { container.releasePointerCapture(e.pointerId); } catch (err) {}
       }
+      container.addEventListener('pointerup', endDrag);
+      container.addEventListener('pointercancel', endDrag);
+
+      // Desenha um primeiro quadro e esconde o SVG só depois disso
+      renderFrame(0);
+      syncActive();
+    } catch (error) {
+      console.error('Erro ao inicializar a célula 3D:', error);
     }
-  } catch (error) {
-    console.error('Erro ao inicializar Cell3D:', error);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
   }
 })();

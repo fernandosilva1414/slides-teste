@@ -1,200 +1,155 @@
-(function() {
-  'index strict';
+// Música de fundo ambiente, gerada por código (v2)
+(function () {
+  'use strict';
 
-  let audioCtx = null;
-  let masterGain = null;
-  let isPlaying = false;
-  let timerId = null;
-  let arpeggioTimerId = null;
+  var MASTER_VOLUME = 0.6;   // volume geral da música
+  var audioCtx = null;
+  var masterGain = null;
+  var chordTimer = null;
+  var arpTimer = null;
+  var lastMuted = null;
 
-  // Acordes suaves (Am, F, C, G em oitava média - frequências em Hz)
-  const chords = [
-    [220.00, 261.63, 329.63], // Am (A3, C4, E4)
-    [174.61, 220.00, 261.63], // F  (F3, A3, C4)
-    [130.81, 164.81, 196.00], // C  (C3, E3, G3)
-    [196.00, 246.94, 293.66]  // G  (G3, B3, D4)
+  // Am, F, C, G (frequências em Hz)
+  var chords = [
+    [220.00, 261.63, 329.63],
+    [174.61, 220.00, 261.63],
+    [130.81, 164.81, 196.00],
+    [196.00, 246.94, 293.66]
   ];
+  var arpNotes = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00];
 
-  // Escala pentatônica para o arpejo leve (A minor pentatonic)
-  const arpNotes = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00];
-
+  // Lê o estado de mudo do sound.js, aceitando função ou propriedade
   function isMuted() {
-    if (window.SlideSound && typeof window.SlideSound.isMuted === 'function') {
-      return window.SlideSound.isMuted();
-    }
+    var s = window.SlideSound;
+    if (!s) return false;
+    try {
+      if (typeof s.isMuted === 'function') return !!s.isMuted();
+      if (typeof s.muted === 'boolean') return s.muted;
+    } catch (e) {}
     return false;
   }
 
-  function updateVolume() {
-    if (!masterGain || !audioCtx) return;
-    const now = audioCtx.currentTime;
-    const targetGain = isMuted() ? 0.0001 : 0.6;
+  function applyVolume() {
+    if (!audioCtx || !masterGain) return;
+    var now = audioCtx.currentTime;
+    var target = isMuted() ? 0.0001 : MASTER_VOLUME;
     masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setTargetAtTime(targetGain, now, 0.2);
+    masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+    masterGain.gain.setTargetAtTime(target, now, 0.15);
   }
 
-  function initAudio() {
-    if (audioCtx) return;
-    try {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      audioCtx = new AudioContextClass();
-
-      masterGain = audioCtx.createGain();
-      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      masterGain.connect(audioCtx.destination);
-
-      // Fade-in inicial de 3s ao começar
-      masterGain.gain.setTargetAtTime(isMuted() ? 0.0001 : 0.6, audioCtx.currentTime, 0.8);
-
-      startMusicLoop();
-      startArpeggioLoop();
-
-      // Pausar/Retomar baseado em document.hidden
-      document.addEventListener('visibilitychange', () => {
-        if (!audioCtx) return;
-        if (document.hidden) {
-          if (audioCtx.state === 'running') {
-            audioCtx.suspend();
-          }
-        } else {
-          if (audioCtx.state === 'suspended' && !isMuted()) {
-            audioCtx.resume();
-          }
-        }
-      });
-
-    } catch (e) {
-      console.warn("Web Audio API não suportada ou bloqueada:", e);
-    }
+  // Verifica o mudo a cada 250 ms: não depende de cliques nem de ordem de eventos
+  function watchMute() {
+    setInterval(function () {
+      var m = isMuted();
+      if (m !== lastMuted) {
+        lastMuted = m;
+        applyVolume();
+      }
+    }, 250);
   }
 
-  function playChord(frequencies, duration) {
+  function playChord(freqs, duration) {
     if (!audioCtx || audioCtx.state !== 'running') return;
+    var now = audioCtx.currentTime;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.04, now + 2.0);
+    g.gain.setValueAtTime(0.04, now + duration - 2.0);
+    g.gain.linearRampToValueAtTime(0.0001, now + duration);
+    g.connect(masterGain);
 
-    const now = audioCtx.currentTime;
-    const chordGain = audioCtx.createGain();
-
-    // Envelope tipo "pad" (attack longo, release longo)
-    chordGain.gain.setValueAtTime(0.0001, now);
-    chordGain.gain.linearRampToValueAtTime(0.04, now + 2.0);
-    chordGain.gain.setValueAtTime(0.04, now + duration - 2.0);
-    chordGain.gain.linearRampToValueAtTime(0.0001, now + duration);
-
-    chordGain.connect(masterGain);
-
-    const oscillators = [];
-
-    frequencies.forEach(freq => {
-      // 3 ondas senoidais levemente desafinadas por nota
-      [-3, 0, 3].forEach(detuneCents => {
-        const osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-        osc.detune.setValueAtTime(detuneCents, now);
-        osc.connect(chordGain);
-        osc.start(now);
-        osc.stop(now + duration);
-        oscillators.push(osc);
+    var oscs = [];
+    freqs.forEach(function (f) {
+      [-3, 0, 3].forEach(function (cents) {
+        var o = audioCtx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f, now);
+        o.detune.setValueAtTime(cents, now);
+        o.connect(g);
+        o.start(now);
+        o.stop(now + duration);
+        oscs.push(o);
       });
     });
-
-    // Limpeza após o termo da nota
-    setTimeout(() => {
-      oscillators.forEach(osc => {
-        try { osc.disconnect(); } catch(e){}
-      });
-      try { chordGain.disconnect(); } catch(e){}
+    setTimeout(function () {
+      oscs.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
+      try { g.disconnect(); } catch (e) {}
     }, (duration + 0.5) * 1000);
   }
 
-  function playArpeggioNote() {
+  function playArp() {
     if (!audioCtx || audioCtx.state !== 'running' || isMuted()) return;
-
-    const now = audioCtx.currentTime;
-    const freq = arpNotes[Math.floor(Math.random() * arpNotes.length)];
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.05, now + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-
-    osc.connect(gain);
-    gain.connect(masterGain);
-
-    osc.start(now);
-    osc.stop(now + 1.3);
-
-    setTimeout(() => {
-      try {
-        osc.disconnect();
-        gain.disconnect();
-      } catch(e){}
-    }, 1400);
+    var now = audioCtx.currentTime;
+    var f = arpNotes[Math.floor(Math.random() * arpNotes.length)];
+    var o = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.05, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+    o.connect(g);
+    g.connect(masterGain);
+    o.start(now);
+    o.stop(now + 1.3);
+    setTimeout(function () {
+      try { o.disconnect(); g.disconnect(); } catch (e) {}
+    }, 1500);
   }
 
-  function startMusicLoop() {
-    let chordIndex = 0;
-    const chordDuration = 6.0; // 6s por acorde
-
-    // Agendamento com lookahead simples
-    function schedule() {
-      if (!audioCtx) return;
-      playChord(chords[chordIndex], chordDuration);
-      chordIndex = (chordIndex + 1) % chords.length;
+  function startLoops() {
+    var index = 0;
+    var CHORD_LEN = 8;     // cada acorde dura 8 s...
+    var STEP = 6;          // ...e um novo começa a cada 6 s (sobrepõe 2 s, sem buraco)
+    function next() {
+      playChord(chords[index], CHORD_LEN);
+      index = (index + 1) % chords.length;
     }
-
-    schedule();
-    timerId = setInterval(schedule, chordDuration * 1000);
+    next();
+    chordTimer = setInterval(next, STEP * 1000);
+    arpTimer = setInterval(playArp, 1500);
   }
 
-  function startArpeggioLoop() {
-    arpeggioTimerId = setInterval(() => {
-      playArpeggioNote();
-    }, 1500); // Nota curta a cada 1.5s
-  }
-
-  // Listener global para a primeira interação do usuário para desbloquear o AudioContext
-  const unlockEvents = ['pointerdown', 'touchstart', 'keydown'];
-  function handleUserGesture() {
-    if (!audioCtx) {
-      initAudio();
-    } else if (audioCtx.state === 'suspended' && !isMuted()) {
-      audioCtx.resume();
+  function init() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended' && !document.hidden) audioCtx.resume();
+      return;
     }
-    unlockEvents.forEach(evt => document.removeEventListener(evt, handleUserGesture));
-  }
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+      lastMuted = isMuted();
+      masterGain.gain.setTargetAtTime(lastMuted ? 0.0001 : MASTER_VOLUME, audioCtx.currentTime, 0.8);
+      startLoops();
+      watchMute();
 
-  unlockEvents.forEach(evt => document.addEventListener(evt, handleUserGesture, { once: true }));
-
-  // Monitorar clique no botão de mute (#muteBtn)
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('#muteBtn')) {
-      setTimeout(() => {
-        updateVolume();
-        if (!isMuted() && audioCtx && audioCtx.state === 'suspended') {
+      document.addEventListener('visibilitychange', function () {
+        if (!audioCtx) return;
+        if (document.hidden) {
+          if (audioCtx.state === 'running') audioCtx.suspend();
+        } else if (audioCtx.state === 'suspended') {
           audioCtx.resume();
         }
-      }, 0);
+      });
+    } catch (e) {
+      console.warn('Web Audio indisponível:', e);
     }
+  }
+
+  // O navegador só libera áudio depois de um gesto do usuário
+  var unlockEvents = ['pointerdown', 'touchstart', 'keydown'];
+  function onGesture() {
+    unlockEvents.forEach(function (ev) { document.removeEventListener(ev, onGesture); });
+    init();
+  }
+  unlockEvents.forEach(function (ev) {
+    document.addEventListener(ev, onGesture, { passive: true });
   });
 
-  // Exportar API global
-  window.SlideMusic = {
-    init: initAudio,
-    setMuted: (muted) => {
-      updateVolume();
-    }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      // Pronto para interações
-    });
-  }
+  window.SlideMusic = { init: init, refresh: applyVolume };
 })();
