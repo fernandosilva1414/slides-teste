@@ -36,12 +36,12 @@
       var svgEl = document.querySelector('.slide .cell-svg');
       var slide = svgEl ? svgEl.closest('.slide') : null;
       if (!slide) {
-        var candidates = document.querySelectorAll('.slide[data-phase="celula"]');
+        var candidates = document.querySelectorAll('.slide[data-phase="intro"], .slide[data-phase="celula"]');
         slide = candidates.length ? candidates[candidates.length - 1] : null;
         if (slide) svgEl = slide.querySelector('svg');
       }
       if (!slide) {
-        say('cell3d v3: slide da celula nao encontrado');
+        say('cell3d v3: slide da célula/intro nao encontrado');
         return;
       }
 
@@ -61,13 +61,14 @@
       // 3. Renderer
       var renderer;
       try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        var isMobile = /Mobi|Android/i.test(navigator.userAgent) || navigator.deviceMemory && navigator.deviceMemory <= 8 || navigator.maxTouchPoints && navigator.maxTouchPoints >= 4;
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile });
       } catch (err) {
         say('cell3d v3: WebGL indisponivel (' + err.message + ')');
         container.remove();
         return;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.style.cssText =
         'display:block;width:100%;height:100%;border-radius:50%;cursor:grab;';
       container.appendChild(renderer.domElement);
@@ -149,18 +150,23 @@
       var rafId = null, running = false, lastTime = 0, elapsed = 0;
       var dragging = false, lastX = 0, lastY = 0;
       var svgHidden = false, frames = 0;
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       function renderFrame(dt) {
         elapsed += dt;
         var pulse = 1 + Math.sin(elapsed * (Math.PI * 2 / 4)) * 0.03;
         membrane.scale.set(pulse, pulse, pulse);
-        if (!dragging) {
+        if (!dragging && !reducedMotion) {
           group.rotation.y += 0.15 * dt;
           group.rotation.x *= 0.96;
         }
+        if (reducedMotion) {
+          group.rotation.y = 0;
+          group.rotation.x = 0;
+        }
         for (var k = 0; k < organelles.length; k++) {
           var o = organelles[k];
-          o.mesh.position.copy(o.base).applyAxisAngle(o.axis, o.phase + elapsed * o.speed);
+          o.mesh.position.copy(o.base).applyAxisAngle(o.axis, o.phase + elapsed * o.speed * (reducedMotion ? 0.25 : 1));
         }
         renderer.render(scene, camera);
         frames++;

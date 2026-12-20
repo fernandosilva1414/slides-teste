@@ -60,13 +60,14 @@
       // 3. Renderer
       var renderer;
       try {
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        var isMobile = /Mobi|Android/i.test(navigator.userAgent) || navigator.deviceMemory && navigator.deviceMemory <= 8 || navigator.maxTouchPoints && navigator.maxTouchPoints >= 4;
+        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile });
       } catch (err) {
         say('creature3d v1: WebGL indisponivel (' + err.message + ')');
         container.remove();
         return;
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
       renderer.domElement.style.cssText =
         'display:block;width:100%;height:100%;cursor:grab;';
       container.appendChild(renderer.domElement);
@@ -335,11 +336,12 @@
       var dragging = false, lastX = 0;
       var userRotationY = 0, targetUserRotY = 0;
       var svgHidden = false, frames = 0;
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Controle de piscar olhos
       var blinkTimer = 0;
-      var nextBlinkTime = 2.0;
-      var blinkDuration = 0.15;
+      var nextBlinkTime = reducedMotion ? 8.0 : 2.0;
+      var blinkDuration = reducedMotion ? 0.3 : 0.15;
       var isBlinking = false;
       var blinkElapsed = 0;
 
@@ -389,10 +391,12 @@
           }
         }
 
-        // Rotação automática oscilando ±0.5 rad no eixo Y, a menos que esteja arrastando
-        if (!dragging) {
+        // Rotação automática oscilando ±0.5 rad no eixo Y, a menos que esteja arrastando ou redução de movimento
+        if (!dragging && !reducedMotion) {
           var autoRot = Math.sin(elapsed * 0.4) * 0.5;
           rootGroup.rotation.y = autoRot + userRotationY;
+        } else if (reducedMotion) {
+          rootGroup.rotation.y = userRotationY || 0;
         } else {
           userRotationY += (targetUserRotY - userRotationY) * 0.2;
           rootGroup.rotation.y = userRotationY;

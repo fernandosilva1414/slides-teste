@@ -372,7 +372,7 @@
         </section>
 
         <!-- 2. O que é -->
-        <section class="slide" data-phase="celula">
+        <section class="slide" data-phase="intro">
             <h2 class="animate-in">O que é o Spore?</h2>
             <div class="card animate-in">
                 <p>Spore é um jogo de simulação de vida e estratégia onde você assume o controle do destino de uma espécie desde suas origens mais humildes nas profundezas dos oceanos até a imensidão interestelar.</p>
@@ -513,7 +513,7 @@
         <section class="slide" data-phase="encerramento">
             <h2 class="animate-in">A vida encontra um caminho</h2>
             <div class="timeline animate-in">
-                <div class="timeline-step" data-phase="celula"><div class="timeline-dot" style="transition-delay: 0s;"></div><span class="timeline-label">Célula</span></div>
+                <div class="timeline-step" data-phase="intro"><div class="timeline-dot" style="transition-delay: 0s;"></div><span class="timeline-label">Intro</span></div>
                 <div class="timeline-step" data-phase="creatura"><div class="timeline-dot" style="transition-delay: 0.7s;"></div><span class="timeline-label">Criatura</span></div>
                 <div class="timeline-step" data-phase="tribo"><div class="timeline-dot" style="transition-delay: 1.4s;"></div><span class="timeline-label">Tribo</span></div>
                 <div class="timeline-step" data-phase="civilizacao"><div class="timeline-dot" style="transition-delay: 2.1s;"></div><span class="timeline-label">Civilização</span></div>
@@ -694,8 +694,9 @@
                         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
                         camera.position.z = 6.8;
 
-                        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-                        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                        var isMobile = /Mobi|Android/i.test(navigator.userAgent) || navigator.deviceMemory && navigator.deviceMemory <= 8;
+                        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile });
+                        renderer.setPixelRatio(isMobile ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2));
                         renderer.setSize(container.clientWidth, container.clientHeight);
                         container.appendChild(renderer.domElement);
 
@@ -852,6 +853,7 @@
                         let lastTime = performance.now();
                         let ringOscillationTime = 0;
                         const defaultSpeedY = 0.12;
+                        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
                         function animatePlanet(currentTime) {
                             requestAnimationFrame(animatePlanet);
@@ -865,11 +867,19 @@
                                     // Managed in pointermove
                                 } else {
                                     // Smooth inertia returning to default auto-rotation
-                                    velocityY += (defaultSpeedY * delta - velocityY) * 0.05;
-                                    planetGroup.rotation.y += velocityY;
+                                    // Honor prefers-reduced-motion: reduce speed and tilt
+                                    if (!reducedMotion) {
+                                        velocityY += (defaultSpeedY * delta - velocityY) * 0.05;
+                                        planetGroup.rotation.y += velocityY;
 
-                                    // Return tilt gently towards neutral (0)
-                                    planetGroup.rotation.x *= 0.96;
+                                        // Return tilt gently towards neutral (0)
+                                        planetGroup.rotation.x *= 0.96;
+                                    } else {
+                                        // Reduced speed in reduced motion mode
+                                        velocityY += (defaultSpeedY * delta * 0.3 - velocityY) * 0.1;
+                                        planetGroup.rotation.y += velocityY;
+                                        planetGroup.rotation.x *= 0.9;
+                                    }
                                 }
 
                                 ringOscillationTime += delta * 2;
